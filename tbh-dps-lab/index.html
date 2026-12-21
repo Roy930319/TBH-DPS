@@ -533,7 +533,7 @@
                   <select id="oldCust3Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] text-zinc-200"></select>
                   <input id="oldCust3Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-[11px] text-zinc-100 text-right" />
                 </div>
-                <div id="oldCust4Row" class="flex gap-1.5 hidden">
+                <div id="oldCust4Row" class="flex gap-1.5">
                   <select id="oldCust4Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] text-zinc-200"></select>
                   <input id="oldCust4Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-[11px] text-zinc-100 text-right" />
                 </div>
@@ -665,7 +665,7 @@
                   <select id="cust3Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 text-[11px] text-zinc-200"></select>
                   <input id="cust3Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-[11px] text-zinc-100 text-right" />
                 </div>
-                <div id="cust4Row" class="flex gap-1.5 hidden">
+                <div id="cust4Row" class="flex gap-1.5">
                   <select id="cust4Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 text-[11px] text-zinc-200"></select>
                   <input id="cust4Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-[11px] text-zinc-100 text-right" />
                 </div>
@@ -985,7 +985,7 @@
 
     function setVisibleCustomSlots(prefix, count) {
       const cPrefix = prefix === 'new' ? 'cust' : 'oldCust';
-      const clamped = Math.max(3, Math.min(5, count));
+      const clamped = Math.max(4, Math.min(5, count));
       [1, 2, 3, 4, 5].forEach((n) => {
         $(`${cPrefix}${n}Row`).classList.toggle('hidden', n > clamped);
       });
@@ -1387,7 +1387,7 @@
     });
 
     $('btnAddOldCust').addEventListener('click', () => {
-      for (let n = 4; n <= 5; n++) {
+      for (let n = 5; n <= 5; n++) {
         if ($(`oldCust${n}Row`).classList.contains('hidden')) {
           $(`oldCust${n}Row`).classList.remove('hidden');
           if ($('syncCustomAffixes').checked) applyCustomSync();
@@ -1398,7 +1398,7 @@
     });
 
     $('btnAddNewCust').addEventListener('click', () => {
-      for (let n = 4; n <= 5; n++) {
+      for (let n = 5; n <= 5; n++) {
         if ($(`cust${n}Row`).classList.contains('hidden')) {
           $(`cust${n}Row`).classList.remove('hidden');
           return;
@@ -1460,7 +1460,7 @@
         $(`${cPrefix}${n}Type`).value = 'none';
         $(`${cPrefix}${n}Val`).value = 0;
       });
-      setVisibleCustomSlots(p, 3);
+      setVisibleCustomSlots(p, 4);
       if (p === 'old' && $('syncCustomAffixes').checked) applyCustomSync();
 
       $(p + 'RingTitle').textContent = p === 'old'
@@ -1500,8 +1500,8 @@
         $(`oldCust${n}Type`).value = 'none'; $(`oldCust${n}Val`).value = 0;
         $(`cust${n}Type`).value = 'none'; $(`cust${n}Val`).value = 0;
       });
-      setVisibleCustomSlots('old', 3);
-      setVisibleCustomSlots('new', 3);
+      setVisibleCustomSlots('old', 4);
+      setVisibleCustomSlots('new', 4);
       applyCustomSync();
       update();
     });
@@ -1704,7 +1704,7 @@
       // Up to 5 Custom affixes (auto-expand rows if 4 or 5 detected)
       const custPrefix = p === 'old' ? 'oldCust' : 'cust';
       const list = Array.isArray(d.customAffixes) ? d.customAffixes.slice(0, 5) : [];
-      setVisibleCustomSlots(p, Math.max(3, list.length));
+      setVisibleCustomSlots(p, Math.max(4, list.length));
       [1, 2, 3, 4, 5].forEach((idx) => {
         const item = list[idx - 1];
         const validStat = item && CUSTOM_AFFIX_TYPES.some((c) => c.id === item.stat) ? item.stat : 'none';
