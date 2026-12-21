@@ -1,0 +1,2036 @@
+<!DOCTYPE html>
+<html lang="zh-Hant" class="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TBH 遊俠 DPS 與換裝模擬器</title>
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'Noto Sans TC', 'system-ui', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            surface: {
+              950: '#0b0b0e',
+              900: '#121217',
+              850: '#17171e',
+              800: '#1f1f29',
+              700: '#2d2d3b',
+            },
+            mythic: '#b40cfc',
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+TC:wght@400;500;600;700&display=swap');
+    body {
+      background-color: #0b0b0e;
+      color: #e4e4e7;
+      font-family: 'Inter', 'Noto Sans TC', system-ui, sans-serif;
+    }
+    input[type="number"]::-webkit-inner-spin-button,
+    input[type="number"]::-webkit-outer-spin-button {
+      opacity: 0.45;
+    }
+    .drop-active {
+      border-color: #a855f7 !important;
+      background-color: rgba(168, 85, 247, 0.08) !important;
+    }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-purple-500/30">
+  <!-- Header -->
+  <header class="border-b border-surface-700/80 bg-surface-900/90 backdrop-blur sticky top-0 z-20">
+    <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3 min-w-0">
+        <div class="w-9 h-9 rounded-lg bg-gradient-to-br from-purple-600 to-emerald-500 flex items-center justify-center text-white font-bold text-sm shrink-0">
+          TBH
+        </div>
+        <div class="min-w-0">
+          <h1 class="text-base sm:text-lg font-semibold text-zinc-100 truncate">遊俠 DPS 與換裝模擬器</h1>
+          <p class="text-xs text-zinc-400 truncate">依據實測驗證公式 · 含物理 / 投射物 / 銘文 / 主武器白值</p>
+        </div>
+      </div>
+      <div class="flex items-center gap-2 shrink-0">
+        <button id="btnLang" type="button" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-sky-500/40 bg-sky-500/10 text-sky-200 hover:bg-sky-500/20 transition">
+          EN
+        </button>
+        <button id="btnReset" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium border border-surface-700 bg-surface-800 text-zinc-300 hover:bg-surface-700 transition">
+          重置為預設數值
+        </button>
+        <button id="btnCopyReport" type="button" class="px-3 py-1.5 rounded-lg text-xs font-medium bg-emerald-600 hover:bg-emerald-500 text-white transition">
+          複製試算結果
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-7xl mx-auto px-4 sm:px-6 py-5 space-y-5">
+    <!-- Toast -->
+    <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-surface-800 border border-emerald-500/40 text-sm text-emerald-200 shadow-xl transition-opacity"></div>
+
+    <!-- Top KPI Strip -->
+    <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div class="rounded-xl bg-surface-900 border border-surface-700/80 p-4">
+        <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+          <span>目前實戰普攻 DPS</span>
+          <span class="px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-medium">實測校準</span>
+        </div>
+        <div id="kpiBaseDps" class="text-2xl font-bold font-mono text-zinc-100">--</div>
+        <div id="kpiBaseSub" class="text-xs text-zinc-500 mt-1">含物理 × 投射物</div>
+      </div>
+
+      <div class="rounded-xl bg-surface-900 border border-purple-500/40 p-4">
+        <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+          <span>換裝後實戰 DPS</span>
+          <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-medium">新裝備</span>
+        </div>
+        <div id="kpiNewDps" class="text-2xl font-bold font-mono text-purple-200">--</div>
+        <div id="kpiDeltaDps" class="text-xs font-mono text-emerald-400 mt-1">+0 (+0.00%)</div>
+      </div>
+
+      <div class="rounded-xl bg-surface-900 border border-amber-500/35 p-4">
+        <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+          <span>單發暴擊（黃字）</span>
+          <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-medium">換裝前 → 後</span>
+        </div>
+        <div id="kpiCritAfter" class="text-2xl font-bold font-mono text-amber-300">--</div>
+        <div id="kpiCritDiff" class="text-xs font-mono text-zinc-400 mt-1">原 -- (+0.00%)</div>
+      </div>
+
+      <div class="rounded-xl bg-surface-900 border border-surface-700/80 p-4">
+        <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+          <span>單發未暴擊（白字）</span>
+          <span class="px-1.5 py-0.5 rounded bg-surface-800 text-zinc-300 font-medium">換裝前 → 後</span>
+        </div>
+        <div id="kpiNonCritAfter" class="text-2xl font-bold font-mono text-zinc-100">--</div>
+        <div id="kpiNonCritDiff" class="text-xs font-mono text-zinc-400 mt-1">原 -- (+0.00%)</div>
+      </div>
+    </section>
+
+    <!-- Gemini Vision API Key Bar (for Screenshot Gear OCR) -->
+    <section class="rounded-xl bg-surface-900 border border-sky-500/30 p-3.5 sm:p-4">
+      <div class="flex flex-col lg:flex-row lg:items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+          <span class="px-2 py-1 rounded-lg bg-sky-500/15 text-sky-300 text-xs font-semibold">AI 截圖辨識</span>
+          <span class="text-xs text-zinc-400">填入 Gemini API Key 即可拖曳或 Ctrl+V 辨識裝備</span>
+          <a href="https://aistudio.google.com/apikey" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 border border-sky-400/40 text-xs font-medium text-sky-200 transition">
+            免費領取 API Key ↗
+          </a>
+        </div>
+        <div class="flex flex-wrap sm:flex-nowrap items-center gap-2 flex-1">
+          <input id="geminiApiKey" type="password" placeholder="貼上你的 Gemini API Key (AQ... 或 AIza...)" class="flex-1 min-w-[180px] px-3 py-1.5 rounded-lg bg-surface-950 border border-surface-700 text-xs font-mono text-zinc-100 focus:outline-none focus:border-sky-500" />
+          <select id="geminiModel" class="px-2.5 py-1.5 rounded-lg bg-surface-950 border border-surface-700 text-xs text-zinc-200 focus:outline-none focus:border-sky-500">
+            <option value="gemini-3.8-flash">gemini-3.8-flash (最新推薦)</option>
+            <option value="gemini-3.5-flash-lite">gemini-3.5-flash-lite (輕量快速)</option>
+            <option value="gemini-3.6-flash">gemini-3.6-flash</option>
+          </select>
+          <button id="btnSaveApiKey" type="button" class="px-3 py-1.5 rounded-lg bg-sky-600 hover:bg-sky-500 text-xs font-medium text-white shrink-0">儲存 Key</button>
+          <button id="btnClearApiKey" type="button" class="px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs text-zinc-400 shrink-0">清除</button>
+        </div>
+      </div>
+      <div class="mt-2 rounded-lg bg-amber-500/10 border border-amber-500/25 px-2.5 py-1.5 text-[11px] text-amber-200/95">
+        <span>注意：此項非必填，不填也能手動輸入所有數值計算；但若要使用「裝備截圖自動辨識」功能就需要填入。</span>
+      </div>
+      <div class="flex flex-wrap items-center justify-between gap-2 mt-2 text-[11px] text-zinc-500">
+        <span id="ocrKeyStatus">Key 只會儲存在你的瀏覽器本機，僅於辨識截圖時直接呼叫 Google Gemini API。</span>
+        <span class="font-mono text-zinc-400">小技巧：點選下方任一張裝備卡後直接按 <kbd class="px-1 py-0.5 rounded bg-surface-800 border border-surface-700 text-zinc-200">Ctrl+V</kbd> 就能貼上截圖</span>
+      </div>
+    </section>
+
+    <!-- Main Grid -->
+    <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+      <!-- Left: Base Stats & Ring Comparison -->
+      <div class="xl:col-span-7 space-y-5">
+        <!-- Base Stats (Direct In-Game Panel Values) -->
+        <section class="rounded-xl bg-surface-900 border border-emerald-500/30 p-4 sm:p-5 space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-zinc-100">直接填入你的遊戲面板數據</h2>
+              <p class="text-xs text-zinc-400 mt-0.5">照遊戲內「屬性」與「詳細屬性」直接填寫即可；攻擊傷害請填<span class="text-emerald-300 font-medium">上方白字</span>（已驗證與實戰跳字 99.99% 吻合）。</p>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-emerald-500/15 text-emerald-300 text-[11px] font-mono">已驗證公式</span>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+            <label class="rounded-lg bg-surface-850 border border-emerald-500/30 p-3 text-[11px] text-zinc-300 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span>攻擊傷害 (白字)</span>
+                <span id="dispAtk" class="font-mono text-emerald-400">0</span>
+              </div>
+              <input id="atkTotal" type="number" step="10" value="11990" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-emerald-500" />
+            </label>
+
+            <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-3 text-[11px] text-zinc-300 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span>攻擊速度 (次/秒)</span>
+                <span id="dispAs" class="font-mono text-emerald-400">0.00</span>
+              </div>
+              <input id="asTotal" type="number" step="0.01" value="8.6" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-emerald-500" />
+            </label>
+
+            <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-3 text-[11px] text-zinc-300 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span>面板暴擊機率 (%)</span>
+                <span id="dispCr" class="font-mono text-emerald-400">0.0%</span>
+              </div>
+              <input id="crTotal" type="number" step="0.1" value="69" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-emerald-500" />
+            </label>
+
+            <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-3 text-[11px] text-zinc-300 space-y-1.5">
+              <div class="flex items-center justify-between">
+                <span>暴擊傷害 (%)</span>
+                <span id="dispCd" class="font-mono text-emerald-400">0%</span>
+              </div>
+              <input id="cdTotal" type="number" step="1" value="576" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-emerald-500" />
+            </label>
+
+            <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-3 text-[11px] text-zinc-300 space-y-1.5">
+              <span>物理傷害強化 (%)</span>
+              <input id="physPct" type="number" step="1" value="1122" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-emerald-500" />
+            </label>
+
+            <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-3 text-[11px] text-zinc-300 space-y-1.5">
+              <span>增加投射物傷害 (%)</span>
+              <input id="projPct" type="number" step="1" value="300" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-emerald-500" />
+            </label>
+
+            <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-3 text-[11px] text-zinc-300 space-y-1.5">
+              <span>冷卻縮減 (%)</span>
+              <input id="cdrPct" type="number" step="0.1" value="0" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-emerald-500" />
+            </label>
+
+            <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-3 text-[11px] text-zinc-300 space-y-1.5">
+              <span>投射物 / 連擊倍率</span>
+              <input id="projCount" type="number" min="0" step="0.1" value="0" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-emerald-500" />
+            </label>
+          </div>
+
+          <!-- Base Crit Chance & Auto-Derived Crit Chance Coefficient Bar -->
+          <div class="rounded-xl bg-surface-850/90 border border-sky-500/30 p-3 space-y-2">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-sky-200">
+                  <span>基礎暴擊機率 (%)</span>
+                  <input id="crBase" type="number" min="0" max="100" step="0.1" value="8.2" class="w-20 px-2 py-1 rounded bg-surface-950 border border-sky-500/40 font-mono text-zinc-100 text-xs text-right focus:outline-none focus:border-sky-400" />
+                </label>
+                <span class="text-[11px] text-zinc-400">（手算：遊俠基礎 4% + 武器 / 頭盔 / 裝備固有固定暴率）</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 rounded-lg bg-surface-950 border border-sky-500/30 px-3 py-1.5">
+                <span class="text-[11px] text-zinc-400">推算暴擊加成係數：</span>
+                <span id="dispCrCoeff" class="text-xs font-bold font-mono text-sky-300">+0.0% (×1.00)</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Prominent Basic Attack Damage Readout (Before vs After) -->
+          <div class="rounded-xl bg-surface-950/90 border border-emerald-500/30 p-3.5 space-y-2.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <span class="text-xs font-semibold text-emerald-300">單發普攻與每秒傷害對比（換裝前 vs 換裝後）</span>
+              <span class="text-[11px] font-mono text-zinc-500">白字 = 攻擊 × (1+物理%) × (1+投射物%)</span>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5">
+              <div class="rounded-lg bg-surface-900 border border-surface-800 p-2.5 space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-zinc-300 font-medium">單發未暴擊 (白字)</span>
+                  <span id="myNonCritPct" class="font-mono text-zinc-400">+0.00%</span>
+                </div>
+                <div class="flex items-baseline justify-between text-xs font-mono">
+                  <span class="text-zinc-500 text-[10px]">換裝前</span>
+                  <span id="myNonCrit" class="text-zinc-200">--</span>
+                </div>
+                <div class="flex items-baseline justify-between text-xs font-mono">
+                  <span class="text-purple-400 text-[10px]">換裝後</span>
+                  <span id="myNonCritAfter" class="font-bold text-purple-200">--</span>
+                </div>
+              </div>
+
+              <div class="rounded-lg bg-surface-900 border border-amber-500/35 p-2.5 space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-amber-300 font-medium">單發暴擊 (黃字)</span>
+                  <span id="myCritPct" class="font-mono text-emerald-400">+0.00%</span>
+                </div>
+                <div class="flex items-baseline justify-between text-xs font-mono">
+                  <span class="text-zinc-500 text-[10px]">換裝前</span>
+                  <span id="myCrit" class="text-amber-200/80">--</span>
+                </div>
+                <div class="flex items-baseline justify-between text-xs font-mono">
+                  <span class="text-purple-400 text-[10px]">換裝後</span>
+                  <span id="myCritAfter" class="font-bold text-amber-300">--</span>
+                </div>
+              </div>
+
+              <div class="rounded-lg bg-surface-900 border border-surface-800 p-2.5 space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-zinc-300 font-medium">單發平均期望</span>
+                  <span id="myAvgHitPct" class="font-mono text-emerald-400">+0.00%</span>
+                </div>
+                <div class="flex items-baseline justify-between text-xs font-mono">
+                  <span class="text-zinc-500 text-[10px]">換裝前</span>
+                  <span id="myAvgHit" class="text-zinc-200">--</span>
+                </div>
+                <div class="flex items-baseline justify-between text-xs font-mono">
+                  <span class="text-purple-400 text-[10px]">換裝後</span>
+                  <span id="myAvgHitAfter" class="font-bold text-emerald-300">--</span>
+                </div>
+              </div>
+
+              <div class="rounded-lg bg-surface-900 border border-emerald-500/30 p-2.5 space-y-1">
+                <div class="flex items-center justify-between text-[11px]">
+                  <span class="text-emerald-300 font-medium">每秒普攻 DPS</span>
+                  <span id="myBasicFullDpsPct" class="font-mono text-emerald-400">+0.00%</span>
+                </div>
+                <div class="flex items-baseline justify-between text-xs font-mono">
+                  <span class="text-zinc-500 text-[10px]">換裝前</span>
+                  <span id="myBasicFullDps" class="text-zinc-200">--</span>
+                </div>
+                <div class="flex items-baseline justify-between text-xs font-mono">
+                  <span class="text-purple-400 text-[10px]">換裝後</span>
+                  <span id="myBasicFullDpsAfter" class="font-bold text-emerald-400">--</span>
+                </div>
+              </div>
+            </div>
+          </div>
+
+
+        </section>
+
+        <!-- Ranger Skills Module (Max 2 skills, Lv.5 / Lv.7) -->
+        <section class="rounded-xl bg-surface-900 border border-amber-500/30 p-4 sm:p-5 space-y-3.5">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-amber-200">遊俠技能 DPS 模擬（最多選 2 個）</h2>
+              <p class="text-xs text-zinc-400 mt-0.5">勾選啟用後會將技能傷害與流血納入「完整模擬 DPS」，可切換 Lv.5 (5/7) 或 Lv.7 (7/7)。</p>
+            </div>
+            <label class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-amber-500/15 border border-amber-500/40 text-xs font-medium text-amber-200 cursor-pointer select-none">
+              <input id="enableSkills" type="checkbox" class="rounded accent-amber-500 cursor-pointer" />
+              <span>啟用技能計算</span>
+            </label>
+          </div>
+
+          <div id="skillsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-3 opacity-60 transition">
+            <!-- Skill 1: Rapid Fire -->
+            <div class="rounded-xl bg-surface-850 border border-surface-700/80 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-100 cursor-pointer select-none">
+                  <input id="skRapid" type="checkbox" checked class="skill-chk rounded accent-amber-500 cursor-pointer" />
+                  <span>快速射擊</span>
+                </label>
+                <span class="text-[10px] font-mono text-zinc-400">每 5 次普攻</span>
+              </div>
+              <div class="flex items-center gap-1.5">
+                <select id="skRapidLv" class="flex-1 px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] font-mono text-zinc-100">
+                  <option value="5">Lv.5 (180%)</option>
+                  <option value="7" selected>Lv.7 (204%)</option>
+                </select>
+                <label class="inline-flex items-center gap-1 text-[10px] text-zinc-400 shrink-0">
+                  <span>箭數</span>
+                  <input id="skRapidArrows" type="number" min="1" max="10" step="1" value="3" class="w-11 px-1.5 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-[11px] text-zinc-100 text-right" />
+                </label>
+              </div>
+              <div id="skRapidDps" class="text-[11px] font-mono text-emerald-400">DPS: 0 → 0</div>
+            </div>
+
+            <!-- Skill 2: Piercing Arrow -->
+            <div class="rounded-xl bg-surface-850 border border-surface-700/80 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-100 cursor-pointer select-none">
+                  <input id="skPierce" type="checkbox" class="skill-chk rounded accent-amber-500 cursor-pointer" />
+                  <span>穿透之箭</span>
+                </label>
+                <span class="text-[10px] font-mono text-zinc-400">每 13 次普攻</span>
+              </div>
+              <select id="skPierceLv" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] font-mono text-zinc-100">
+                <option value="5">Lv.5 (308%)</option>
+                <option value="7" selected>Lv.7 (340%)</option>
+              </select>
+              <div id="skPierceDps" class="text-[11px] font-mono text-zinc-500">未選取</div>
+            </div>
+
+            <!-- Skill 3: Skewer Shot + Bleed -->
+            <div class="rounded-xl bg-surface-850 border border-surface-700/80 p-3 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-1.5 text-xs font-semibold text-zinc-100 cursor-pointer select-none">
+                  <input id="skSkewer" type="checkbox" checked class="skill-chk rounded accent-amber-500 cursor-pointer" />
+                  <span>穿刺射擊</span>
+                </label>
+                <span class="text-[10px] font-mono text-zinc-400">每 8 次普攻</span>
+              </div>
+              <select id="skSkewerLv" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] font-mono text-zinc-100">
+                <option value="5">Lv.5 (均 ×5.4 + 流血)</option>
+                <option value="7" selected>Lv.7 (均 ×6.6 + 流血)</option>
+              </select>
+              <div id="skSkewerDps" class="text-[11px] font-mono text-emerald-400">DPS: 0 → 0</div>
+            </div>
+          </div>
+          <!-- Independent Party Aura Buff (Does NOT use Ranger's 2 skill slots) -->
+          <div class="rounded-xl bg-yellow-950/20 border border-yellow-500/35 p-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-yellow-200 cursor-pointer select-none">
+                <input id="buffBlessing" type="checkbox" class="rounded accent-yellow-400 cursor-pointer" />
+                <span>力量祝福（隊友光環）</span>
+              </label>
+              <span class="px-1.5 py-0.5 rounded bg-yellow-500/15 text-[10px] text-yellow-300">額外增益 · 不佔技能格</span>
+            </div>
+            <div class="flex items-center gap-2">
+              <select id="buffBlessingLv" class="px-2.5 py-1 rounded bg-surface-950 border border-yellow-500/35 text-xs font-mono text-yellow-100">
+                <option value="5">Lv.5 (攻擊力 +90% · ×1.90)</option>
+                <option value="7" selected>Lv.7 (攻擊力 +110% · ×2.10)</option>
+              </select>
+            </div>
+          </div>
+
+          <!-- Relic Resonance: Twin Reliquary (雙子聖物匣) -->
+          <div class="rounded-xl bg-fuchsia-950/20 border border-fuchsia-500/35 p-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2.5">
+              <label class="inline-flex items-center gap-2 text-xs font-semibold text-fuchsia-200 cursor-pointer select-none">
+                <input id="relicTwin" type="checkbox" class="rounded accent-fuchsia-400 cursor-pointer" />
+                <span>雙子聖物匣（共鳴效果）</span>
+              </label>
+              <span class="px-1.5 py-0.5 rounded bg-fuchsia-500/15 text-[10px] text-fuchsia-300">聖物開關</span>
+            </div>
+            <span class="text-[11px] font-mono text-fuchsia-200/90">僅影響技能：投射物 +1 ｜ 技能投射物傷害 −30%</span>
+          </div>
+
+          <div class="text-[11px] text-zinc-500 font-mono">
+            穿刺實測循環（5 箭清空觸發流血）：每箭均傷 = 1 + 2×技能%（Lv.5 = ×5.4、Lv.7 = ×6.6）；流血 7s 共 10.5× 攻擊（攻速 ≥ 5.71/s 常駐 1.5× 攻擊/秒）。
+          </div>
+        </section>
+
+        <!-- Ring Comparison -->
+        <section class="rounded-xl bg-surface-900 border border-surface-700/80 p-4 sm:p-5">
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h2 class="text-sm font-semibold text-zinc-100">裝備替換對比（舊裝備 vs 新裝備）</h2>
+              <span class="text-xs text-zinc-400">可自由修改詞條測試任意裝備</span>
+            </div>
+            <button id="btnClearAllGear" type="button" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-rose-500/20 border border-surface-700 hover:border-rose-500/40 text-xs font-medium text-zinc-300 hover:text-rose-200 transition">
+              清空全部裝備
+            </button>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <!-- Old Equipment -->
+            <div id="oldRingCard" tabindex="0" class="rounded-xl bg-surface-850 border border-surface-700/80 p-3.5 space-y-2.5 focus:outline-none focus:border-sky-500/60 transition">
+              <div class="flex items-center justify-between gap-2">
+                <span id="oldRingTitle" class="text-xs font-semibold text-zinc-300 break-words leading-snug">舊裝備</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button id="btnClearOldGear" type="button" class="px-1.5 py-0.5 rounded bg-surface-800 hover:bg-rose-500/20 border border-surface-700 text-[10px] text-zinc-400 hover:text-rose-200 transition">清空</button>
+                  <span class="px-1.5 py-0.5 rounded bg-surface-700 text-[10px] text-zinc-300">Before</span>
+                </div>
+              </div>
+              <div id="oldImgDrop" class="rounded-lg border border-dashed border-surface-700 hover:border-sky-500/60 bg-surface-950/70 px-2.5 py-2 flex items-center justify-between gap-2 transition cursor-pointer">
+                <div class="min-w-0">
+                  <div id="oldImgStatus" class="text-[11px] text-sky-300 break-words leading-snug">📷 拖曳 / 貼上「舊裝備」截圖自動辨識</div>
+                </div>
+                <label class="shrink-0 px-2 py-1 rounded bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 text-[10px] font-medium text-sky-200 cursor-pointer">
+                  選圖
+                  <input id="oldImgInput" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+
+              <!-- Main Weapon Base Stats (0 if non-weapon) -->
+              <div class="rounded-lg bg-surface-950/70 border border-amber-500/20 p-2 space-y-1.5">
+                <div class="text-[10px] font-medium text-amber-300/90">主武器頂部白值（非武器留 0）</div>
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                  <label class="text-zinc-400 space-y-0.5">武器基礎攻擊
+                    <input id="oldWepAtk" type="number" min="0" step="1" value="0" class="w-full px-2 py-1 rounded bg-surface-900 border border-surface-700 font-mono text-zinc-100" />
+                  </label>
+                  <label class="text-zinc-400 space-y-0.5">武器每秒攻擊
+                    <input id="oldWepAs" type="number" min="0" step="0.01" value="0" class="w-full px-2 py-1 rounded bg-surface-900 border border-surface-700 font-mono text-zinc-100" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <label class="text-zinc-400 space-y-1">攻擊傷害 +
+                  <input id="oldAtk" type="number" step="1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-400 space-y-1">攻擊傷害 +%
+                  <input id="oldAtkAdd" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-400 space-y-1">攻擊速度 +%
+                  <input id="oldAs" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-400 space-y-1">暴擊機率 +%
+                  <input id="oldCr" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-400 space-y-1">暴擊傷害 +%
+                  <input id="oldCd" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-400 space-y-1">物理傷害 +%
+                  <input id="oldPhys" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-400 space-y-1">投射物傷害 +%
+                  <input id="oldProj" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-400 space-y-1">冷卻縮減 +%
+                  <input id="oldCdr" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" />
+                </label>
+              </div>
+
+              <!-- 2 Inscription Slots for Old Equipment -->
+              <div class="pt-2 border-t border-surface-700/70 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-medium text-pink-300">銘文槽 1</span>
+                  <span id="oldIns1ValLabel" class="text-[11px] font-mono text-zinc-400">無銘文</span>
+                </div>
+                <select id="oldIns1Type" class="w-full px-2 py-1.5 rounded-lg bg-surface-950 border border-surface-700 focus:border-pink-500/60 text-xs text-zinc-100 focus:outline-none"></select>
+                <div id="oldIns1Controls" class="hidden space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <input id="oldIns1Slider" type="range" class="flex-1 accent-pink-500" />
+                    <input id="oldIns1Val" type="number" step="0.1" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 focus:border-pink-500/60 font-mono text-xs text-zinc-100 text-right" />
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button type="button" id="oldIns1Min" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px]">最低</button>
+                    <button type="button" id="oldIns1Mid" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px]">中值</button>
+                    <button type="button" id="oldIns1Max" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px] text-pink-200">頂值</button>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-surface-700/70 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-medium text-pink-300">銘文槽 2</span>
+                  <span id="oldIns2ValLabel" class="text-[11px] font-mono text-zinc-400">無銘文</span>
+                </div>
+                <select id="oldIns2Type" class="w-full px-2 py-1.5 rounded-lg bg-surface-950 border border-surface-700 focus:border-pink-500/60 text-xs text-zinc-100 focus:outline-none"></select>
+                <div id="oldIns2Controls" class="hidden space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <input id="oldIns2Slider" type="range" class="flex-1 accent-pink-500" />
+                    <input id="oldIns2Val" type="number" step="0.1" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 focus:border-pink-500/60 font-mono text-xs text-zinc-100 text-right" />
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button type="button" id="oldIns2Min" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px]">最低</button>
+                    <button type="button" id="oldIns2Mid" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px]">中值</button>
+                    <button type="button" id="oldIns2Max" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px] text-pink-200">頂值</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Custom Affix Slots (Default 3, expandable to 5) -->
+              <div class="pt-2.5 border-t border-surface-700/60 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-medium text-zinc-400">裝飾 / 雕刻詞條</span>
+                  <button type="button" id="btnAddOldCust" class="text-[10px] px-1.5 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300">+ 新增詞條</button>
+                </div>
+                <div id="oldCust1Row" class="flex gap-1.5">
+                  <select id="oldCust1Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] text-zinc-200"></select>
+                  <input id="oldCust1Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-[11px] text-zinc-100 text-right" />
+                </div>
+                <div id="oldCust2Row" class="flex gap-1.5">
+                  <select id="oldCust2Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] text-zinc-200"></select>
+                  <input id="oldCust2Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-[11px] text-zinc-100 text-right" />
+                </div>
+                <div id="oldCust3Row" class="flex gap-1.5">
+                  <select id="oldCust3Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] text-zinc-200"></select>
+                  <input id="oldCust3Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-[11px] text-zinc-100 text-right" />
+                </div>
+                <div id="oldCust4Row" class="flex gap-1.5 hidden">
+                  <select id="oldCust4Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] text-zinc-200"></select>
+                  <input id="oldCust4Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-[11px] text-zinc-100 text-right" />
+                </div>
+                <div id="oldCust5Row" class="flex gap-1.5 hidden">
+                  <select id="oldCust5Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] text-zinc-200"></select>
+                  <input id="oldCust5Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-[11px] text-zinc-100 text-right" />
+                </div>
+              </div>
+            </div>
+
+            <!-- New Equipment -->
+            <div id="newRingCard" tabindex="0" class="rounded-xl bg-purple-950/20 border border-purple-500/40 p-3.5 space-y-2.5 focus:outline-none focus:border-sky-400 transition">
+              <div class="flex items-center justify-between gap-2">
+                <span id="newRingTitle" class="text-xs font-semibold text-purple-200 break-words leading-snug">新裝備</span>
+                <div class="flex items-center gap-1.5 shrink-0">
+                  <button id="btnClearNewGear" type="button" class="px-1.5 py-0.5 rounded bg-purple-950/60 hover:bg-rose-500/20 border border-purple-500/30 text-[10px] text-zinc-300 hover:text-rose-200 transition">清空</button>
+                  <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-[10px] text-purple-300">After</span>
+                </div>
+              </div>
+              <div id="newImgDrop" class="rounded-lg border border-dashed border-purple-500/40 hover:border-sky-400 bg-surface-950/70 px-2.5 py-2 flex items-center justify-between gap-2 transition cursor-pointer">
+                <div class="min-w-0">
+                  <div id="newImgStatus" class="text-[11px] text-sky-300 break-words leading-snug">📷 拖曳 / 貼上「新裝備」截圖自動辨識</div>
+                </div>
+                <label class="shrink-0 px-2 py-1 rounded bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 text-[10px] font-medium text-sky-200 cursor-pointer">
+                  選圖
+                  <input id="newImgInput" type="file" accept="image/*" class="hidden" />
+                </label>
+              </div>
+
+              <!-- Main Weapon Base Stats (0 if non-weapon) -->
+              <div class="rounded-lg bg-surface-950/70 border border-amber-500/25 p-2 space-y-1.5">
+                <div class="text-[10px] font-medium text-amber-300/90">主武器頂部白值（非武器留 0）</div>
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                  <label class="text-zinc-300 space-y-0.5">武器基礎攻擊
+                    <input id="newWepAtk" type="number" min="0" step="1" value="0" class="w-full px-2 py-1 rounded bg-surface-900 border border-purple-500/30 font-mono text-zinc-100" />
+                  </label>
+                  <label class="text-zinc-300 space-y-0.5">武器每秒攻擊
+                    <input id="newWepAs" type="number" min="0" step="0.01" value="0" class="w-full px-2 py-1 rounded bg-surface-900 border border-purple-500/30 font-mono text-zinc-100" />
+                  </label>
+                </div>
+              </div>
+
+              <div class="grid grid-cols-2 gap-2 text-[11px]">
+                <label class="text-zinc-300 space-y-1">攻擊傷害 +
+                  <input id="newAtk" type="number" step="1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-300 space-y-1">攻擊傷害 +%
+                  <input id="newAtkAdd" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-300 space-y-1">攻擊速度 +%
+                  <input id="newAs" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-300 space-y-1">暴擊機率 +%
+                  <input id="newCr" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-300 space-y-1">暴擊傷害 +%
+                  <input id="newCd" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-300 space-y-1">物理傷害 +%
+                  <input id="newPhys" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-300 space-y-1">投射物傷害 +%
+                  <input id="newProj" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-zinc-100" />
+                </label>
+                <label class="text-zinc-300 space-y-1">冷卻縮減 +%
+                  <input id="newCdr" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-zinc-100" />
+                </label>
+              </div>
+
+              <!-- 2 Inscription Slots for New Equipment -->
+              <div class="pt-2 border-t border-purple-500/30 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-medium text-pink-300">銘文槽 1（模擬附魔）</span>
+                  <span id="newIns1ValLabel" class="text-[11px] font-mono text-zinc-400">無銘文</span>
+                </div>
+                <select id="newIns1Type" class="w-full px-2 py-1.5 rounded-lg bg-surface-950 border border-purple-500/40 focus:border-pink-400 text-xs text-zinc-100 focus:outline-none"></select>
+                <div id="newIns1Controls" class="hidden space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <input id="newIns1Slider" type="range" class="flex-1 accent-pink-500" />
+                    <input id="newIns1Val" type="number" step="0.1" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/40 focus:border-pink-400 font-mono text-xs text-zinc-100 text-right" />
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button type="button" id="newIns1Min" class="flex-1 py-0.5 rounded bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/30 text-zinc-200 text-[10px]">最低</button>
+                    <button type="button" id="newIns1Mid" class="flex-1 py-0.5 rounded bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/30 text-zinc-200 text-[10px]">中值</button>
+                    <button type="button" id="newIns1Max" class="flex-1 py-0.5 rounded bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/30 text-zinc-200 text-[10px] text-pink-200">頂值</button>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-purple-500/30 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-medium text-pink-300">銘文槽 2</span>
+                  <span id="newIns2ValLabel" class="text-[11px] font-mono text-zinc-400">無銘文</span>
+                </div>
+                <select id="newIns2Type" class="w-full px-2 py-1.5 rounded-lg bg-surface-950 border border-purple-500/40 focus:border-pink-400 text-xs text-zinc-100 focus:outline-none"></select>
+                <div id="newIns2Controls" class="hidden space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <input id="newIns2Slider" type="range" class="flex-1 accent-pink-500" />
+                    <input id="newIns2Val" type="number" step="0.1" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/40 focus:border-pink-400 font-mono text-xs text-zinc-100 text-right" />
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button type="button" id="newIns2Min" class="flex-1 py-0.5 rounded bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/30 text-zinc-200 text-[10px]">最低</button>
+                    <button type="button" id="newIns2Mid" class="flex-1 py-0.5 rounded bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/30 text-zinc-200 text-[10px]">中值</button>
+                    <button type="button" id="newIns2Max" class="flex-1 py-0.5 rounded bg-purple-950/60 hover:bg-purple-900/60 border border-purple-500/30 text-zinc-200 text-[10px] text-pink-200">頂值</button>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Custom Affix Slots (Default 3, expandable to 5) -->
+              <div class="pt-2.5 border-t border-purple-500/20 space-y-1.5">
+                <div class="flex flex-wrap items-center justify-between gap-2">
+                  <span class="text-[11px] font-medium text-zinc-300">裝飾 / 雕刻詞條</span>
+                  <div class="flex items-center gap-2">
+                    <label class="inline-flex items-center gap-1 text-[11px] text-purple-200 cursor-pointer select-none">
+                      <input id="syncCustomAffixes" type="checkbox" class="rounded accent-purple-500 cursor-pointer" />
+                      <span>同步左邊</span>
+                    </label>
+                    <button type="button" id="btnAddNewCust" class="text-[10px] px-1.5 py-0.5 rounded bg-purple-950/70 hover:bg-purple-900/70 border border-purple-500/30 text-purple-200">+ 新增</button>
+                  </div>
+                </div>
+                <div id="cust1Row" class="flex gap-1.5">
+                  <select id="cust1Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 text-[11px] text-zinc-200"></select>
+                  <input id="cust1Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-[11px] text-zinc-100 text-right" />
+                </div>
+                <div id="cust2Row" class="flex gap-1.5">
+                  <select id="cust2Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 text-[11px] text-zinc-200"></select>
+                  <input id="cust2Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-[11px] text-zinc-100 text-right" />
+                </div>
+                <div id="cust3Row" class="flex gap-1.5">
+                  <select id="cust3Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 text-[11px] text-zinc-200"></select>
+                  <input id="cust3Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-[11px] text-zinc-100 text-right" />
+                </div>
+                <div id="cust4Row" class="flex gap-1.5 hidden">
+                  <select id="cust4Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 text-[11px] text-zinc-200"></select>
+                  <input id="cust4Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-[11px] text-zinc-100 text-right" />
+                </div>
+                <div id="cust5Row" class="flex gap-1.5 hidden">
+                  <select id="cust5Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 text-[11px] text-zinc-200"></select>
+                  <input id="cust5Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/30 font-mono text-[11px] text-zinc-100 text-right" />
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+                <!-- Arcana Inscription Ranking Card -->
+        <section class="rounded-xl bg-surface-900 border border-pink-500/30 p-4 sm:p-5 space-y-3">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div>
+              <h2 class="text-sm font-semibold text-pink-200">奧秘銘文卷軸 [T6-T8] 收益排行</h2>
+              <p class="text-xs text-zinc-400 mt-0.5">以你目前設定的「新裝備基礎」為基準，比較單獨洗出各銘文詞條的額外 DPS 提升。</p>
+            </div>
+            <span class="px-2 py-0.5 rounded bg-pink-500/15 text-pink-300 text-[11px] font-medium">Scroll of Arcana</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="text-left text-zinc-500 border-b border-surface-700/80">
+                  <th class="py-1.5 pr-2 font-medium">銘文詞條</th>
+                  <th class="py-1.5 px-2 font-medium text-right">範圍</th>
+                  <th class="py-1.5 px-2 font-medium text-right">中值提升</th>
+                  <th class="py-1.5 px-2 font-medium text-right">T8 頂值提升</th>
+                  <th class="py-1.5 pl-2 font-medium text-right">套用</th>
+                </tr>
+              </thead>
+              <tbody id="insRankBody" class="font-mono divide-y divide-surface-800/80"></tbody>
+            </table>
+          </div>
+        </section>
+      </div>
+
+      <!-- Right: Boss Simulation + Charts + Formula Breakdown -->
+      <div class="xl:col-span-5 space-y-5">
+        <!-- DPS Simulation & Formula -->
+        <section class="rounded-xl bg-surface-900 border border-surface-700/80 p-4 sm:p-5 space-y-4">
+          <div>
+            <h2 class="text-sm font-semibold text-zinc-100">完整 DPS 模擬與計算公式</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">完整比較換裝前後的面板普攻 DPS 與含物理 / 投射物乘區的實際 DPS。</p>
+          </div>
+
+          <div class="rounded-xl bg-surface-950/90 border border-emerald-500/25 p-3 space-y-1.5 text-[11px] font-mono leading-relaxed">
+            <div class="text-emerald-300 font-sans font-semibold text-xs mb-1">完整模擬 DPS 公式</div>
+            <div class="text-zinc-200"><span class="text-zinc-400">單發白字</span> = 攻擊傷害 × (1 + 物理傷害%) × (1 + 投射物傷害%)</div>
+            <div class="text-amber-300"><span class="text-zinc-400">單發暴擊</span> = 單發白字 × 暴擊傷害%</div>
+            <div class="text-sky-300"><span class="text-zinc-400">暴擊倍率</span> = 1 + 暴擊機率 × (暴擊傷害倍率 − 1)</div>
+            <div class="text-purple-300 font-semibold"><span class="text-zinc-400 font-normal">完整 DPS</span> = 單發白字 × 暴擊倍率 × 攻擊速度 × 投射物/連擊倍率</div>
+          </div>
+
+          <!-- Chart -->
+          <div class="relative h-60 w-full">
+            <canvas id="dpsChart"></canvas>
+          </div>
+        </section>
+
+        <!-- Exact Multiplier Breakdown -->
+        <section class="rounded-xl bg-surface-900 border border-surface-700/80 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between">
+            <h2 class="text-sm font-semibold text-zinc-100">各層乘數拆解（Before → After）</h2>
+            <span class="text-[11px] font-mono text-zinc-500">combat-lab</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs">
+              <thead>
+                <tr class="text-left text-zinc-500 border-b border-surface-700/80">
+                  <th class="py-1.5 pr-2 font-medium">計算層</th>
+                  <th class="py-1.5 px-2 font-medium text-right">原本</th>
+                  <th class="py-1.5 px-2 font-medium text-right">換裝後</th>
+                  <th class="py-1.5 pl-2 font-medium text-right">變化</th>
+                </tr>
+              </thead>
+              <tbody id="breakdownBody" class="font-mono divide-y divide-surface-800/80"></tbody>
+            </table>
+          </div>
+          <p class="text-[11px] text-zinc-500 leading-relaxed">
+            註：冷卻縮減（CDR）不計入普攻 DPS 下限，但會依 <span class="font-mono text-zinc-400">1 / (1 - CDR)</span> 估算主動技能（如箭雨、連射）的施放頻率加成，顯示於上表最後一列供判斷。
+          </p>
+        </section>
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+
+    let asMode = 'additive'; // 'additive' | 'multiplicative'
+    let dpsChart = null;
+
+    const DEFAULTS = {
+      atkTotal: 11990, asTotal: 8.6, crTotal: 69, crBase: 8.2, cdTotal: 576,
+      physPct: 1122, projPct: 300, cdrPct: 0, projCount: 0,
+      oldWepAtk: 0, oldWepAs: 0, oldAtk: 0, oldAtkAdd: 0, oldAs: 0, oldCr: 0, oldCd: 0, oldPhys: 0, oldProj: 0, oldCdr: 0,
+      newWepAtk: 0, newWepAs: 0, newAtk: 0, newAtkAdd: 0, newAs: 0, newCr: 0, newCd: 0, newPhys: 0, newProj: 0, newCdr: 0,
+    };
+
+    function num(id) {
+      const v = parseFloat($(id).value);
+      return Number.isFinite(v) ? v : 0;
+    }
+
+    function showToast(msg) {
+      const el = $('toast');
+      el.textContent = msg;
+      el.classList.remove('hidden');
+      clearTimeout(el._t);
+      el._t = setTimeout(() => el.classList.add('hidden'), 2600);
+    }
+
+    function fmtNum(v, decimals = 0) {
+      if (!Number.isFinite(v)) return '--';
+      return v.toLocaleString('en-US', { minimumFractionDigits: decimals, maximumFractionDigits: decimals });
+    }
+
+    function computeState(ringDelta, applyOldSubtract = null) {
+      // Direct in-game panel values
+      let finalAtk = Math.max(0, num('atkTotal'));
+      let finalAs = Math.max(0, num('asTotal'));
+      let finalCrPct = Math.max(0, num('crTotal'));
+      let finalCdPct = Math.max(100, num('cdTotal'));
+
+      let physPct = num('physPct');
+      let projPct = num('projPct');
+      let cdrPct = num('cdrPct');
+      const rawProjCount = num('projCount'); const projCount = rawProjCount > 0 ? rawProjCount : 1;
+
+      // Ensure atkBucket accounts for base war runes (70%) + old equipped item's ATK% so removing old weapon ATK% never goes negative
+      const oldItemAtkAdd = applyOldSubtract ? (applyOldSubtract.atkAdd || 0) : 0;
+      let atkBucket = 70 + oldItemAtkAdd;
+      let impliedFlatAtk = finalAtk / (1 + atkBucket / 100);
+
+      // Exact Crit Chance formula: PanelCrit = BaseCrit * (1 + CritCoeffPct / 100)
+      const panelCrInput = Math.max(0, num('crTotal'));
+      const rawBaseCr = Math.max(0, num('crBase'));
+      let curBaseCr = rawBaseCr > 0 ? rawBaseCr : panelCrInput;
+      let curCritCoeffPct = (rawBaseCr > 0 && panelCrInput > 0)
+        ? ((panelCrInput / rawBaseCr) - 1) * 100
+        : 0;
+
+      // Handle Main Weapon Base AS scaling (if both old & new specify weapon base attacks/sec)
+      const oldWepAs = applyOldSubtract ? (applyOldSubtract.wepAs || 0) : 0;
+      const newWepAs = ringDelta ? (ringDelta.wepAs || 0) : 0;
+      const baseAsUnit = oldWepAs > 0 ? oldWepAs : 1.0;
+
+      const applyRing = (r, sign) => {
+        const flatDelta = (r.wepAtk || 0) + (r.atk || 0);
+        if (flatDelta) {
+          impliedFlatAtk = Math.max(0, impliedFlatAtk + sign * flatDelta);
+        }
+        if (r.atkAdd) {
+          atkBucket = Math.max(0, atkBucket + sign * r.atkAdd);
+        }
+        finalAtk = Math.max(0, impliedFlatAtk * (1 + atkBucket / 100));
+
+        if (r.cr) {
+          curBaseCr = Math.max(0, curBaseCr + sign * r.cr);
+        }
+        if (r.crMultPct) {
+          curCritCoeffPct = Math.max(-100, curCritCoeffPct + sign * r.crMultPct);
+        }
+        finalCrPct = curBaseCr * (1 + curCritCoeffPct / 100);
+        finalCdPct += sign * (r.cd || 0);
+        physPct += sign * (r.phys || 0);
+        projPct += sign * (r.proj || 0);
+        cdrPct += sign * (r.cdr || 0);
+        if (r.as) {
+          finalAs = Math.max(0, finalAs + sign * baseAsUnit * (r.as / 100));
+        }
+      };
+
+      if (applyOldSubtract) applyRing(applyOldSubtract, -1);
+      if (ringDelta) applyRing(ringDelta, 1);
+      if (oldWepAs > 0 && newWepAs > 0 && oldWepAs !== newWepAs) {
+        finalAs = Math.max(0, finalAs * (newWepAs / oldWepAs));
+      }
+
+      // Independent Party Aura: Blessing of Might (+90% Lv.5 -> x1.90, +110% Lv.7 -> x2.10)
+      if ($('buffBlessing') && $('buffBlessing').checked) {
+        const auraMult = $('buffBlessingLv').value === '5' ? 1.90 : 2.10;
+        finalAtk *= auraMult;
+      }
+
+      finalCrPct = Math.min(100, Math.max(0, finalCrPct));
+      const finalCr = finalCrPct / 100;
+      finalCdPct = Math.max(100, finalCdPct);
+      const finalCd = finalCdPct / 100;
+
+      const hasTwinRelic = Boolean($('relicTwin') && $('relicTwin').checked);
+
+      const critMult = 1 + finalCr * (finalCd - 1);
+      const physMult = Math.max(0, 1 + physPct / 100);
+      const projMult = Math.max(0, 1 + projPct / 100);
+      // Twin Reliquary -30% Projectile DMG applies ONLY to projectile skills, NOT basic attacks
+      const skillProjMult = hasTwinRelic ? Math.max(0, 1 + (projPct - 30) / 100) : projMult;
+      const cappedCdr = Math.min(80, Math.max(0, cdrPct));
+      const skillUptime = 1 / (1 - cappedCdr / 100);
+
+      const basicDps = finalAtk * finalAs * critMult;
+      const avgHit = finalAtk * critMult * physMult * projMult;
+      const skillAvgHit = finalAtk * critMult * physMult * skillProjMult;
+      const basicFullDps = basicDps * physMult * projMult * projCount;
+
+      // Optional Ranger Skills DPS (max 2 selected)
+      const skillsOn = $('enableSkills') && $('enableSkills').checked;
+      let rapidDps = 0, pierceDps = 0, skewerDps = 0;
+      const extraSkillProj = hasTwinRelic ? 1 : 0;
+      if (skillsOn && finalAs > 0 && finalAtk > 0) {
+        if ($('skRapid').checked) {
+          const pct = $('skRapidLv').value === '5' ? 1.80 : 2.04;
+          const arrows = Math.max(1, num('skRapidArrows') || 3) + extraSkillProj;
+          rapidDps = (finalAs / 5) * arrows * pct * skillAvgHit;
+        }
+        if ($('skPierce').checked) {
+          const pct = $('skPierceLv').value === '5' ? 3.08 : 3.40;
+          const projNum = 1 + extraSkillProj;
+          pierceDps = (finalAs / 13) * projNum * pct * skillAvgHit;
+        }
+        if ($('skSkewer').checked) {
+          const pct = $('skSkewerLv').value === '5' ? 2.20 : 2.80;
+          const projNum = 1 + extraSkillProj;
+          // Datamined 5-arrow cycle (0..4 stuck -> 5th triggers bleed & clears): avg mult per arrow = 1 + 2 * pct (Lv.5 = 5.4x, Lv.7 = 6.6x)
+          const avgSkewerMult = 1 + 2 * pct;
+          const skewerHitDps = (finalAs / 8) * projNum * avgSkewerMult * skillAvgHit;
+          // Bleed triggers every 5 arrows stuck; with +1 projectile, arrows arrive 2x faster
+          const bleedUptime = Math.min(1, (7 * finalAs * projNum) / 40);
+          const bleedDotDps = bleedUptime * 1.5 * (finalAtk + 200) * physMult;
+          skewerDps = skewerHitDps + bleedDotDps;
+        }
+      }
+      const skillDps = rapidDps + pierceDps + skewerDps;
+      const fullDps = basicFullDps + skillDps;
+
+      return {
+        finalAtk, finalAs, finalCrPct, curBaseCr, curCritCoeffPct, finalCdPct, critMult,
+        physMult, projMult, projCount, cappedCdr, skillUptime,
+        basicDps, basicFullDps, skillDps, rapidDps, pierceDps, skewerDps, fullDps, avgHit,
+      };
+    }
+
+    function pctChange(before, after) {
+      if (before <= 0) return after > 0 ? '+∞%' : '0.00%';
+      const p = ((after - before) / before) * 100;
+      return `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`;
+    }
+
+    // Inscription pool: Arcana [T6-T8] + non-duplicate [T5-T7] affixes
+    const ARCANA_INSCRIPTIONS = [
+      { id: 'none', label: '無銘文', stat: null, min: 0, max: 0, unit: '', step: 1 },
+      { id: 'proj_dmg', label: '投射物傷害 +60~130% [T6-T8]', stat: 'proj', min: 60, max: 130, unit: '%', step: 1, dps: true },
+      { id: 'crit_mult', label: '暴擊機率乘數 +35~50% [T6-T8]', stat: 'crMultPct', min: 35, max: 50, unit: '%', step: 1, dps: true },
+      { id: 'phys_dmg', label: '物理傷害 +50~100% [T5-T7]', stat: 'phys', min: 50, max: 100, unit: '%', step: 1, dps: true },
+      { id: 'as_pct', label: '攻擊速度 +9~15% [T5-T7]', stat: 'as', min: 9, max: 15, unit: '%', step: 1, dps: true },
+      { id: 'atk_pct', label: '攻擊傷害 +30~70% [T6-T8]', stat: 'atkAdd', min: 30, max: 70, unit: '%', step: 1, dps: true },
+      { id: 'atk_flat', label: '固定攻擊傷害 +15~100 [T6-T8]', stat: 'atk', min: 15, max: 100, unit: '', step: 1, dps: true },
+      { id: 'crit_dmg', label: '暴擊傷害 +40~80% [T6-T8]', stat: 'cd', min: 40, max: 80, unit: '%', step: 1, dps: true },
+      { id: 'cdr', label: '冷卻縮減 +8.5~13.0% [T6-T8]', stat: 'cdr', min: 8.5, max: 13.0, unit: '%', step: 0.1, dps: true },
+      { id: 'aoe_dmg', label: '範圍傷害 +60~130% (技能向)', stat: null, min: 60, max: 130, unit: '%', step: 1 },
+      { id: 'melee_dmg', label: '近戰傷害 +60~130% (非遊俠普攻)', stat: null, min: 60, max: 130, unit: '%', step: 1 },
+      { id: 'summon_dmg', label: '召喚傷害 +60~130% (非遊俠普攻)', stat: null, min: 60, max: 130, unit: '%', step: 1 },
+      { id: 'fire_dmg', label: '火焰傷害 +50~100% [T5-T7]', stat: null, min: 50, max: 100, unit: '%', step: 1 },
+      { id: 'cold_dmg', label: '冰冷傷害 +50~100% [T5-T7]', stat: null, min: 50, max: 100, unit: '%', step: 1 },
+      { id: 'light_dmg', label: '閃電傷害 +50~100% [T5-T7]', stat: null, min: 50, max: 100, unit: '%', step: 1 },
+      { id: 'cast_speed', label: '施法速度 +16~30% [T5-T7]', stat: null, min: 16, max: 30, unit: '%', step: 1 },
+      { id: 'aoe_radius', label: '效果範圍 +12~20% [T5-T7]', stat: null, min: 12, max: 20, unit: '%', step: 1 },
+      { id: 'skill_dur', label: '增加技能持續時間 +22~36% [T5-T7]', stat: null, min: 22, max: 36, unit: '%', step: 1 },
+      { id: 'life_steal', label: '生命偷取 +3~5% [T5-T7]', stat: null, min: 3, max: 5, unit: '%', step: 0.1 },
+      { id: 'hp_flat', label: '最大生命值 +120~210 [T5-T7]', stat: null, min: 120, max: 210, unit: '', step: 1 },
+      { id: 'hp_pct', label: '最大生命 +20~35% (防禦)', stat: null, min: 20, max: 35, unit: '%', step: 1 },
+      { id: 'armor_flat', label: '護甲 +250~400 (防禦)', stat: null, min: 250, max: 400, unit: '', step: 1 },
+      { id: 'armor_pct', label: '護甲 +35~50% (防禦)', stat: null, min: 35, max: 50, unit: '%', step: 1 },
+      { id: 'res_fire', label: '火抗 +40~70% (防禦)', stat: null, min: 40, max: 70, unit: '%', step: 1 },
+      { id: 'res_cold', label: '冰抗 +40~70% (防禦)', stat: null, min: 40, max: 70, unit: '%', step: 1 },
+      { id: 'res_light', label: '電抗 +40~70% (防禦)', stat: null, min: 40, max: 70, unit: '%', step: 1 },
+      { id: 'res_chaos', label: '混沌抗 +40~70% (防禦)', stat: null, min: 40, max: 70, unit: '%', step: 1 },
+      { id: 'hp_regen', label: '每秒回血 +4~10 (防禦)', stat: null, min: 4.0, max: 10.0, unit: '', step: 0.1 },
+      { id: 'skill_heal', label: '技能治療效果 +27~41%', stat: null, min: 27, max: 41, unit: '%', step: 1 },
+    ];
+
+    const CUSTOM_AFFIX_TYPES = [
+      { id: 'none', label: '選擇自訂詞條...', stat: null },
+      { id: 'atk', label: '攻擊傷害 +', stat: 'atk' },
+      { id: 'atkAdd', label: '攻擊傷害 +%', stat: 'atkAdd' },
+      { id: 'as', label: '攻擊速度 +%', stat: 'as' },
+      { id: 'cr', label: '暴擊機率 +%', stat: 'cr' },
+      { id: 'crMultPct', label: '暴擊機率乘數 +%', stat: 'crMultPct' },
+      { id: 'cd', label: '暴擊傷害 +%', stat: 'cd' },
+      { id: 'phys', label: '物理傷害 +%', stat: 'phys' },
+      { id: 'proj', label: '投射物傷害 +%', stat: 'proj' },
+      { id: 'cdr', label: '冷卻縮減 +%', stat: 'cdr' },
+    ];
+
+    function getInsById(id) {
+      return ARCANA_INSCRIPTIONS.find((x) => x.id === id) || ARCANA_INSCRIPTIONS[0];
+    }
+
+    function addStatToRing(ring, stat, val) {
+      if (!stat || !Number.isFinite(val) || val === 0) return;
+      ring[stat] = (ring[stat] || 0) + val;
+    }
+
+    const INS_KEYS = ['oldIns1', 'oldIns2', 'newIns1', 'newIns2'];
+
+    function populateInsDropdowns() {
+      const optHtml = ARCANA_INSCRIPTIONS.map((i) => `<option value="${i.id}">${i.label}</option>`).join('');
+      INS_KEYS.forEach((k) => { $(k + 'Type').innerHTML = optHtml; });
+      const cHtml = CUSTOM_AFFIX_TYPES.map((c) => `<option value="${c.id}">${c.label}</option>`).join('');
+      [1, 2, 3, 4, 5].forEach((n) => {
+        $(`oldCust${n}Type`).innerHTML = cHtml;
+        $(`cust${n}Type`).innerHTML = cHtml;
+      });
+    }
+
+    function setVisibleCustomSlots(prefix, count) {
+      const cPrefix = prefix === 'new' ? 'cust' : 'oldCust';
+      const clamped = Math.max(3, Math.min(5, count));
+      [1, 2, 3, 4, 5].forEach((n) => {
+        $(`${cPrefix}${n}Row`).classList.toggle('hidden', n > clamped);
+      });
+    }
+
+    function syncInsUi(key) {
+      const ins = getInsById($(key + 'Type').value);
+      const ctrl = $(key + 'Controls');
+      const lbl = $(key + 'ValLabel');
+      const slider = $(key + 'Slider');
+      const valEl = $(key + 'Val');
+
+      if (ins.id === 'none') {
+        ctrl.classList.add('hidden');
+        lbl.textContent = '無銘文';
+        return;
+      }
+      ctrl.classList.remove('hidden');
+      slider.min = ins.min;
+      slider.max = ins.max;
+      slider.step = ins.step;
+      let v = parseFloat(valEl.value);
+      if (!Number.isFinite(v) || v < ins.min || v > ins.max) {
+        v = Number(((ins.min + ins.max) / 2).toFixed(ins.step < 1 ? 1 : 0));
+      }
+      slider.value = v;
+      valEl.value = v;
+      lbl.textContent = `+${v}${ins.unit}`;
+    }
+
+    function readRings() {
+      const oldRing = {
+        wepAtk: num('oldWepAtk'), wepAs: num('oldWepAs'),
+        atk: num('oldAtk'), atkAdd: num('oldAtkAdd'), as: num('oldAs'), cr: num('oldCr'), crMultPct: 0,
+        cd: num('oldCd'), phys: num('oldPhys'), proj: num('oldProj'), cdr: num('oldCdr'),
+      };
+      ['oldIns1', 'oldIns2'].forEach((k) => {
+        const ins = getInsById($(k + 'Type').value);
+        if (ins.stat) addStatToRing(oldRing, ins.stat, num(k + 'Val'));
+      });
+      [1, 2, 3, 4, 5].forEach((n) => {
+        const found = CUSTOM_AFFIX_TYPES.find((c) => c.id === $(`oldCust${n}Type`).value);
+        if (found && found.stat) addStatToRing(oldRing, found.stat, num(`oldCust${n}Val`));
+      });
+
+      const newRing = {
+        wepAtk: num('newWepAtk'), wepAs: num('newWepAs'),
+        atk: num('newAtk'), atkAdd: num('newAtkAdd'), as: num('newAs'), cr: num('newCr'), crMultPct: 0,
+        cd: num('newCd'), phys: num('newPhys'), proj: num('newProj'), cdr: num('newCdr'),
+      };
+      ['newIns1', 'newIns2'].forEach((k) => {
+        const ins = getInsById($(k + 'Type').value);
+        if (ins.stat) addStatToRing(newRing, ins.stat, num(k + 'Val'));
+      });
+      [1, 2, 3, 4, 5].forEach((n) => {
+        const found = CUSTOM_AFFIX_TYPES.find((c) => c.id === $(`cust${n}Type`).value);
+        if (found && found.stat) addStatToRing(newRing, found.stat, num(`cust${n}Val`));
+      });
+
+      return { oldRing, newRing };
+    }
+
+    function renderInsRanking(oldRing) {
+      // Base new equipment WITHOUT inscription slot 1 (keeps slot 2 if set)
+      const baseNewRing = {
+        wepAtk: num('newWepAtk'), wepAs: num('newWepAs'),
+        atk: num('newAtk'), atkAdd: num('newAtkAdd'), as: num('newAs'), cr: num('newCr'), crMultPct: 0,
+        cd: num('newCd'), phys: num('newPhys'), proj: num('newProj'), cdr: num('newCdr'),
+      };
+      const ins2 = getInsById($('newIns2Type').value);
+      if (ins2.stat) addStatToRing(baseNewRing, ins2.stat, num('newIns2Val'));
+      [1, 2, 3, 4, 5].forEach((n) => {
+        const found = CUSTOM_AFFIX_TYPES.find((c) => c.id === $(`cust${n}Type`).value);
+        if (found && found.stat) addStatToRing(baseNewRing, found.stat, num(`cust${n}Val`));
+      });
+      const baseAfter = computeState(baseNewRing, oldRing);
+
+      const candidates = ARCANA_INSCRIPTIONS.filter((i) => i.dps).map((ins) => {
+        const mid = Number(((ins.min + ins.max) / 2).toFixed(ins.step < 1 ? 1 : 0));
+        const rMid = { ...baseNewRing };
+        const rMax = { ...baseNewRing };
+        addStatToRing(rMid, ins.stat, mid);
+        addStatToRing(rMax, ins.stat, ins.max);
+        const sMid = computeState(rMid, oldRing);
+        const sMax = computeState(rMax, oldRing);
+
+        const metricMid = ins.id === 'cdr' ? ((sMid.skillUptime / baseAfter.skillUptime - 1) * 100) : ((sMid.fullDps / baseAfter.fullDps - 1) * 100);
+        const metricMax = ins.id === 'cdr' ? ((sMax.skillUptime / baseAfter.skillUptime - 1) * 100) : ((sMax.fullDps / baseAfter.fullDps - 1) * 100);
+        return { ins, mid, metricMid, metricMax, isCdr: ins.id === 'cdr' };
+      }).sort((a, b) => b.metricMax - a.metricMax);
+
+      $('insRankBody').innerHTML = candidates.map((c, idx) => {
+        const tag = c.isCdr ? ' (技能)' : '';
+        const crown = idx === 0 ? '👑 ' : '';
+        const cls = idx === 0 ? 'text-pink-300 font-semibold' : 'text-zinc-300';
+        return `<tr class="${cls}">
+          <td class="py-1.5 pr-2 font-sans">${crown}${c.ins.label}</td>
+          <td class="py-1.5 px-2 text-right text-zinc-400">+${c.ins.min}~${c.ins.max}${c.ins.unit}</td>
+          <td class="py-1.5 px-2 text-right text-emerald-400">+${c.metricMid.toFixed(2)}%${tag}</td>
+          <td class="py-1.5 px-2 text-right text-emerald-300">+${c.metricMax.toFixed(2)}%${tag}</td>
+          <td class="py-1.5 pl-2 text-right">
+            <button type="button" data-apply-ins="${c.ins.id}" data-apply-val="${c.ins.max}" class="px-2 py-0.5 rounded bg-pink-500/20 hover:bg-pink-500/35 text-pink-200 text-[10px]">套用T8</button>
+          </td>
+        </tr>`;
+      }).join('');
+
+      $('insRankBody').querySelectorAll('button[data-apply-ins]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          $('newIns1Type').value = btn.dataset.applyIns;
+          $('newIns1Val').value = btn.dataset.applyVal;
+          syncInsUi('newIns1');
+          update();
+          showToast('已套用 T8 銘文到新裝備');
+        });
+      });
+    }
+
+    function update() {
+      const { oldRing, newRing } = readRings();
+
+      const base = computeState(null, null);
+      const after = computeState(newRing, oldRing);
+
+      $('dispAtk').textContent = fmtNum(base.finalAtk, 0);
+      $('dispAs').textContent = base.finalAs.toFixed(2);
+      $('dispCr').textContent = `${base.finalCrPct.toFixed(1)}%`;
+      $('dispCd').textContent = `${base.finalCdPct.toFixed(0)}%`;
+      const coeffMult = 1 + base.curCritCoeffPct / 100;
+      const afterCoeffMult = 1 + after.curCritCoeffPct / 100;
+      const coeffText = base.curBaseCr > 0
+        ? `+${base.curCritCoeffPct.toFixed(1)}% (×${coeffMult.toFixed(2)})` + (Math.abs(after.curCritCoeffPct - base.curCritCoeffPct) > 0.05 ? ` → +${after.curCritCoeffPct.toFixed(1)}% (×${afterCoeffMult.toFixed(2)})` : '')
+        : '--';
+      $('dispCrCoeff').textContent = coeffText;
+
+      const dpsDec = base.fullDps >= 1000 ? 0 : 2;
+      $('kpiBaseDps').textContent = fmtNum(base.fullDps, dpsDec);
+      $('kpiBaseSub').textContent = `面板普攻 ${fmtNum(base.basicDps, 0)} · 物理 ×${base.physMult.toFixed(2)} · 投射 ×${base.projMult.toFixed(2)}`;
+
+      const diffDps = after.fullDps - base.fullDps;
+      $('kpiNewDps').textContent = fmtNum(after.fullDps, dpsDec);
+      $('kpiDeltaDps').textContent = `${diffDps >= 0 ? '+' : ''}${fmtNum(diffDps, dpsDec)} (${pctChange(base.fullDps, after.fullDps)})`;
+      $('kpiDeltaDps').className = `text-xs font-mono mt-1 ${diffDps >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const baseHitNonCrit = base.finalAtk * base.physMult * base.projMult;
+      const baseHitCrit = baseHitNonCrit * (base.finalCdPct / 100);
+      const afterHitNonCrit = after.finalAtk * after.physMult * after.projMult;
+      const afterHitCrit = afterHitNonCrit * (after.finalCdPct / 100);
+
+      $('kpiCritAfter').textContent = fmtNum(afterHitCrit, 0);
+      $('kpiCritDiff').textContent = `原 ${fmtNum(baseHitCrit, 0)} (${pctChange(baseHitCrit, afterHitCrit)})`;
+      $('kpiCritDiff').className = `text-xs font-mono mt-1 ${afterHitCrit >= baseHitCrit ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      $('kpiNonCritAfter').textContent = fmtNum(afterHitNonCrit, 0);
+      $('kpiNonCritDiff').textContent = `原 ${fmtNum(baseHitNonCrit, 0)} (${pctChange(baseHitNonCrit, afterHitNonCrit)})`;
+      $('kpiNonCritDiff').className = `text-xs font-mono mt-1 ${afterHitNonCrit >= baseHitNonCrit ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const baseNonCrit = base.finalAtk * base.physMult * base.projMult;
+      const baseCritHit = baseNonCrit * (base.finalCdPct / 100);
+      const afterNonCrit = after.finalAtk * after.physMult * after.projMult;
+      const afterCritHit = afterNonCrit * (after.finalCdPct / 100);
+
+      const setPctBadge = (id, b, a) => {
+        const s = pctChange(b, a);
+        const el = $(id);
+        el.textContent = s;
+        el.className = `font-mono ${s.startsWith('+') && s !== '+0.00%' ? 'text-emerald-400' : s.startsWith('-') ? 'text-rose-400' : 'text-zinc-500'}`;
+      };
+
+      $('myNonCrit').textContent = fmtNum(baseNonCrit, 0);
+      $('myNonCritAfter').textContent = fmtNum(afterNonCrit, 0);
+      setPctBadge('myNonCritPct', baseNonCrit, afterNonCrit);
+
+      $('myCrit').textContent = fmtNum(baseCritHit, 0);
+      $('myCritAfter').textContent = fmtNum(afterCritHit, 0);
+      setPctBadge('myCritPct', baseCritHit, afterCritHit);
+
+      $('myAvgHit').textContent = fmtNum(base.avgHit, 0);
+      $('myAvgHitAfter').textContent = fmtNum(after.avgHit, 0);
+      setPctBadge('myAvgHitPct', base.avgHit, after.avgHit);
+
+      $('myBasicFullDps').textContent = fmtNum(base.basicFullDps, 0);
+      $('myBasicFullDpsAfter').textContent = fmtNum(after.basicFullDps, 0);
+      setPctBadge('myBasicFullDpsPct', base.basicFullDps, after.basicFullDps);
+
+      // Update per-skill DPS readouts
+      const skillsEnabled = $('enableSkills').checked;
+      $('skillsGrid').classList.toggle('opacity-60', !skillsEnabled);
+      const setSkillText = (chkId, outId, bVal, aVal) => {
+        const el = $(outId);
+        if (!skillsEnabled) {
+          el.textContent = currentLang === 'en' ? 'Disabled' : '未啟用';
+          el.className = 'text-[11px] font-mono text-zinc-500';
+          return;
+        }
+        if (!$(chkId).checked) {
+          el.textContent = currentLang === 'en' ? 'Not selected' : '未選取';
+          el.className = 'text-[11px] font-mono text-zinc-500';
+          return;
+        }
+        el.textContent = `DPS: ${fmtNum(bVal, 0)} → ${fmtNum(aVal, 0)} (${pctChange(bVal, aVal)})`;
+        el.className = 'text-[11px] font-mono text-emerald-400';
+      };
+      setSkillText('skRapid', 'skRapidDps', base.rapidDps, after.rapidDps);
+      setSkillText('skPierce', 'skPierceDps', base.pierceDps, after.pierceDps);
+      setSkillText('skSkewer', 'skSkewerDps', base.skewerDps, after.skewerDps);
+
+      // Breakdown table
+      const rows = [
+        ['攻擊傷害', fmtNum(base.finalAtk, 0), fmtNum(after.finalAtk, 0), pctChange(base.finalAtk, after.finalAtk)],
+        ['單發白字 (未暴擊)', fmtNum(baseNonCrit, 0), fmtNum(afterNonCrit, 0), pctChange(baseNonCrit, afterNonCrit)],
+        ['單發黃字 (暴擊)', fmtNum(baseCritHit, 0), fmtNum(afterCritHit, 0), pctChange(baseCritHit, afterCritHit)],
+        ['攻擊速度 (次/秒)', base.finalAs.toFixed(2), after.finalAs.toFixed(2), pctChange(base.finalAs, after.finalAs)],
+        ['暴擊機率 / 傷害', `${base.finalCrPct.toFixed(1)}% / ${base.finalCdPct.toFixed(0)}%`, `${after.finalCrPct.toFixed(1)}% / ${after.finalCdPct.toFixed(0)}%`, pctChange(base.critMult, after.critMult)],
+        ['面板普攻 DPS', fmtNum(base.basicDps, 0), fmtNum(after.basicDps, 0), pctChange(base.basicDps, after.basicDps)],
+        ['物理傷害層', `×${base.physMult.toFixed(2)}`, `×${after.physMult.toFixed(2)}`, pctChange(base.physMult, after.physMult)],
+        ['投射物傷害層', `×${base.projMult.toFixed(2)}`, `×${after.projMult.toFixed(2)}`, pctChange(base.projMult, after.projMult)],
+        ['普攻完整 DPS', fmtNum(base.basicFullDps, dpsDec), fmtNum(after.basicFullDps, dpsDec), pctChange(base.basicFullDps, after.basicFullDps)],
+        ['技能附加 DPS', fmtNum(base.skillDps, dpsDec), fmtNum(after.skillDps, dpsDec), pctChange(base.skillDps, after.skillDps)],
+        ['總計完整 DPS', fmtNum(base.fullDps, dpsDec), fmtNum(after.fullDps, dpsDec), pctChange(base.fullDps, after.fullDps)],
+        ['技能循環 (CDR)', `×${base.skillUptime.toFixed(3)}`, `×${after.skillUptime.toFixed(3)}`, pctChange(base.skillUptime, after.skillUptime)],
+      ];
+
+      $('breakdownBody').innerHTML = rows.map(([label, b, a, ch]) => {
+        const isPos = ch.startsWith('+') && ch !== '+0.00%';
+        const isNeg = ch.startsWith('-');
+        const cls = isPos ? 'text-emerald-400' : isNeg ? 'text-rose-400' : 'text-zinc-500';
+        const rowBold = label.includes('DPS') ? 'text-zinc-100 font-semibold' : 'text-zinc-300';
+        return `<tr class="${rowBold}">
+          <td class="py-1.5 pr-2 font-sans">${label}</td>
+          <td class="py-1.5 px-2 text-right text-zinc-400">${b}</td>
+          <td class="py-1.5 px-2 text-right">${a}</td>
+          <td class="py-1.5 pl-2 text-right ${cls}">${ch}</td>
+        </tr>`;
+      }).join('');
+
+      updateChart(base, after);
+      renderInsRanking(oldRing);
+      if (currentLang === 'en') {
+        $('kpiCritDiff').textContent = `Before ${fmtNum(baseHitCrit, 0)} (${pctChange(baseHitCrit, afterHitCrit)})`;
+        $('kpiNonCritDiff').textContent = `Before ${fmtNum(baseHitNonCrit, 0)} (${pctChange(baseHitNonCrit, afterHitNonCrit)})`;
+        $('kpiBaseSub').textContent = `Panel ${fmtNum(base.basicDps, 0)} · Phys ×${base.physMult.toFixed(2)} · Proj ×${base.projMult.toFixed(2)}`;
+        $('insRankBody').querySelectorAll('button[data-apply-ins]').forEach((b) => { b.textContent = 'Apply Max'; });
+        $('insRankBody').querySelectorAll('td:first-child').forEach((td) => {
+          const crown = td.textContent.startsWith('👑 ') ? '👑 ' : '';
+          const raw = td.textContent.replace('👑 ', '');
+          const match = ARCANA_INSCRIPTIONS.find((x) => x.label === raw);
+          if (match && INS_EN_LABELS[match.id]) td.textContent = crown + INS_EN_LABELS[match.id];
+        });
+        const rowEn = {
+          '攻擊傷害': 'Attack Damage',
+          '單發白字 (未暴擊)': 'Single Hit (Non-Crit)',
+          '單發黃字 (暴擊)': 'Single Hit (Crit)',
+          '攻擊速度 (次/秒)': 'Attack Speed (/s)',
+          '暴擊機率 / 傷害': 'Crit Chance / DMG',
+          '面板普攻 DPS': 'Panel Basic DPS',
+          '物理傷害層': 'Physical Layer',
+          '投射物傷害層': 'Projectile Layer',
+          '普攻完整 DPS': 'Basic Full DPS',
+          '技能附加 DPS': 'Skills Bonus DPS',
+          '總計完整 DPS': 'Total Simulated DPS',
+          '對王實戰 DPS': 'Boss Effective DPS',
+          '技能循環 (CDR)': 'Skill Uptime (CDR)',
+        };
+        $('breakdownBody').querySelectorAll('td:first-child').forEach((td) => {
+          if (rowEn[td.textContent]) td.textContent = rowEn[td.textContent];
+        });
+      }
+    }
+
+    function updateChart(base, after) {
+      const ctx = $('dpsChart').getContext('2d');
+      const data = {
+        labels: ['普攻面板 DPS', '完整模擬 DPS'],
+        datasets: [
+          {
+            label: '換裝前',
+            data: [base.basicDps, base.fullDps],
+            backgroundColor: 'rgba(113, 113, 122, 0.55)',
+            borderColor: 'rgba(161, 161, 170, 0.9)',
+            borderWidth: 1,
+            borderRadius: 6,
+          },
+          {
+            label: '換裝後（新裝備）',
+            data: [after.basicDps, after.fullDps],
+            backgroundColor: 'rgba(168, 85, 247, 0.65)',
+            borderColor: 'rgba(192, 132, 252, 1)',
+            borderWidth: 1,
+            borderRadius: 6,
+          },
+        ],
+      };
+
+      if (dpsChart) {
+        dpsChart.data = data;
+        dpsChart.update();
+        return;
+      }
+
+      dpsChart = new Chart(ctx, {
+        type: 'bar',
+        data,
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { labels: { color: '#d4d4d8', font: { size: 11 } } },
+            tooltip: {
+              callbacks: {
+                label: (c) => `${c.dataset.label}: ${Number(c.raw).toFixed(3)}`,
+              },
+            },
+          },
+          scales: {
+            x: { ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { color: 'rgba(63,63,70,0.3)' } },
+            y: { beginAtZero: true, ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { color: 'rgba(63,63,70,0.3)' } },
+          },
+        },
+      });
+    }
+
+    // Event bindings
+    Object.keys(DEFAULTS).forEach((id) => {
+      $(id).addEventListener('input', update);
+    });
+
+    $('btnReset').addEventListener('click', () => {
+      Object.entries(DEFAULTS).forEach(([k, v]) => { $(k).value = v; });
+      $('oldRingTitle').textContent = '舊裝備';
+      $('newRingTitle').textContent = '新裝備';
+      $('oldImgStatus').textContent = '📷 拖曳 / 貼上「舊裝備」截圖自動辨識';
+      $('newImgStatus').textContent = '📷 拖曳 / 貼上「新裝備」截圖自動辨識';
+      update();
+      showToast('已重置為預設數值');
+    });
+
+    $('btnCopyReport').addEventListener('click', () => {
+      const text = [
+        `[TBH 遊俠 DPS 模擬報告]`,
+        `原本完整 DPS: ${$('kpiBaseDps').textContent}`,
+        `換裝後完整 DPS: ${$('kpiNewDps').textContent} (${$('kpiDeltaDps').textContent})`,
+        `單發暴擊: ${$('kpiCritAfter').textContent} (${$('kpiCritDiff').textContent})`,
+        `單發白字: ${$('kpiNonCritAfter').textContent} (${$('kpiNonCritDiff').textContent})`,
+      ].join('\n');
+
+      const fallbackCopy = () => {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        document.body.appendChild(ta);
+        ta.select();
+        document.execCommand('copy');
+        ta.remove();
+        showToast('已複製試算結果');
+      };
+      if (navigator.clipboard?.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('已複製試算結果')).catch(fallbackCopy);
+      } else {
+        fallbackCopy();
+      }
+    });
+
+    populateInsDropdowns();
+    INS_KEYS.forEach((key) => {
+      $(key + 'Type').addEventListener('change', () => {
+        const ins = getInsById($(key + 'Type').value);
+        if (ins.id !== 'none') {
+          $(key + 'Val').value = Number(((ins.min + ins.max) / 2).toFixed(ins.step < 1 ? 1 : 0));
+        }
+        syncInsUi(key);
+        update();
+      });
+      $(key + 'Slider').addEventListener('input', (e) => {
+        $(key + 'Val').value = e.target.value;
+        syncInsUi(key);
+        update();
+      });
+      $(key + 'Val').addEventListener('input', () => {
+        syncInsUi(key);
+        update();
+      });
+      $(key + 'Min').addEventListener('click', () => {
+        const ins = getInsById($(key + 'Type').value);
+        $(key + 'Val').value = ins.min;
+        syncInsUi(key);
+        update();
+      });
+      $(key + 'Mid').addEventListener('click', () => {
+        const ins = getInsById($(key + 'Type').value);
+        $(key + 'Val').value = Number(((ins.min + ins.max) / 2).toFixed(ins.step < 1 ? 1 : 0));
+        syncInsUi(key);
+        update();
+      });
+      $(key + 'Max').addEventListener('click', () => {
+        const ins = getInsById($(key + 'Type').value);
+        $(key + 'Val').value = ins.max;
+        syncInsUi(key);
+        update();
+      });
+    });
+
+    $('btnAddOldCust').addEventListener('click', () => {
+      for (let n = 4; n <= 5; n++) {
+        if ($(`oldCust${n}Row`).classList.contains('hidden')) {
+          $(`oldCust${n}Row`).classList.remove('hidden');
+          if ($('syncCustomAffixes').checked) applyCustomSync();
+          return;
+        }
+      }
+      showToast('最多支援 5 條裝飾/雕刻詞條');
+    });
+
+    $('btnAddNewCust').addEventListener('click', () => {
+      for (let n = 4; n <= 5; n++) {
+        if ($(`cust${n}Row`).classList.contains('hidden')) {
+          $(`cust${n}Row`).classList.remove('hidden');
+          return;
+        }
+      }
+      showToast('最多支援 5 條裝飾/雕刻詞條');
+    });
+
+    function applyCustomSync() {
+      const synced = $('syncCustomAffixes').checked;
+      [1, 2, 3, 4, 5].forEach((n) => {
+        const typeEl = $(`cust${n}Type`);
+        const valEl = $(`cust${n}Val`);
+        if (synced) {
+          typeEl.value = $(`oldCust${n}Type`).value;
+          valEl.value = $(`oldCust${n}Val`).value;
+          $(`cust${n}Row`).classList.toggle('hidden', $(`oldCust${n}Row`).classList.contains('hidden'));
+        }
+        typeEl.disabled = synced;
+        valEl.disabled = synced;
+        typeEl.classList.toggle('opacity-60', synced);
+        valEl.classList.toggle('opacity-60', synced);
+      });
+    }
+
+    $('syncCustomAffixes').addEventListener('change', () => {
+      applyCustomSync();
+      update();
+      showToast($('syncCustomAffixes').checked ? '已同步左邊舊裝備的裝飾/雕刻詞條' : '已解除同步，可自由編輯新裝備詞條');
+    });
+
+    [1, 2, 3, 4, 5].forEach((n) => {
+      const oldHandler = () => {
+        if ($('syncCustomAffixes').checked) applyCustomSync();
+        update();
+      };
+      $(`oldCust${n}Type`).addEventListener('change', oldHandler);
+      $(`oldCust${n}Val`).addEventListener('input', oldHandler);
+      $(`cust${n}Type`).addEventListener('change', update);
+      $(`cust${n}Val`).addEventListener('input', update);
+    });
+
+    function clearGearSide(side) {
+      const p = side; // 'old' | 'new'
+      ['WepAtk', 'WepAs', 'Atk', 'AtkAdd', 'As', 'Cr', 'Cd', 'Phys', 'Proj', 'Cdr'].forEach((s) => {
+        $(p + s).value = 0;
+      });
+      [1, 2].forEach((idx) => {
+        const key = `${p}Ins${idx}`;
+        $(key + 'Type').value = 'none';
+        syncInsUi(key);
+      });
+      const cPrefix = p === 'old' ? 'oldCust' : 'cust';
+      if (p === 'new' && $('syncCustomAffixes').checked) {
+        $('syncCustomAffixes').checked = false;
+        applyCustomSync();
+      }
+      [1, 2, 3, 4, 5].forEach((n) => {
+        $(`${cPrefix}${n}Type`).value = 'none';
+        $(`${cPrefix}${n}Val`).value = 0;
+      });
+      setVisibleCustomSlots(p, 3);
+      if (p === 'old' && $('syncCustomAffixes').checked) applyCustomSync();
+
+      $(p + 'RingTitle').textContent = p === 'old'
+        ? (currentLang === 'en' ? 'Current Gear' : '舊裝備')
+        : (currentLang === 'en' ? 'New Gear' : '新裝備');
+      $(p + 'ImgStatus').textContent = p === 'old'
+        ? (currentLang === 'en' ? '📷 Drag / Ctrl+V Current Gear screenshot' : '📷 拖曳 / 貼上「舊裝備」截圖自動辨識')
+        : (currentLang === 'en' ? '📷 Drag / Ctrl+V New Gear screenshot' : '📷 拖曳 / 貼上「新裝備」截圖自動辨識');
+    }
+
+    $('btnClearOldGear').addEventListener('click', () => {
+      clearGearSide('old');
+      update();
+      showToast(currentLang === 'en' ? 'Cleared Current Gear' : '已清空舊裝備（回復空白）');
+    });
+
+    $('btnClearNewGear').addEventListener('click', () => {
+      clearGearSide('new');
+      update();
+      showToast(currentLang === 'en' ? 'Cleared New Gear' : '已清空新裝備（回復空白）');
+    });
+
+    $('btnClearAllGear').addEventListener('click', () => {
+      $('syncCustomAffixes').checked = false;
+      clearGearSide('old');
+      clearGearSide('new');
+      applyCustomSync();
+      update();
+      showToast(currentLang === 'en' ? 'Cleared all gear slots' : '已清空全部裝備（保留面板數值）');
+    });
+
+    // Reset should also clear inscriptions & custom affixes
+    $('btnReset').addEventListener('click', () => {
+      INS_KEYS.forEach((k) => { $(k + 'Type').value = 'none'; syncInsUi(k); });
+      $('syncCustomAffixes').checked = false;
+      [1, 2, 3, 4, 5].forEach((n) => {
+        $(`oldCust${n}Type`).value = 'none'; $(`oldCust${n}Val`).value = 0;
+        $(`cust${n}Type`).value = 'none'; $(`cust${n}Val`).value = 0;
+      });
+      setVisibleCustomSlots('old', 3);
+      setVisibleCustomSlots('new', 3);
+      applyCustomSync();
+      update();
+    });
+
+    // === Gemini Vision API Gear Screenshot OCR ===
+    const GEMINI_KEY_STORAGE = 'tbh_dps_lab_gemini_key';
+    const GEMINI_MODEL_STORAGE = 'tbh_dps_lab_gemini_model';
+    let activePasteTarget = 'new'; // 'old' | 'new'
+
+    function loadGeminiConfig() {
+      try {
+        const k = localStorage.getItem(GEMINI_KEY_STORAGE) || '';
+        let m = localStorage.getItem(GEMINI_MODEL_STORAGE) || 'gemini-3.8-flash';
+        if (!['gemini-3.8-flash', 'gemini-3.5-flash-lite', 'gemini-3.6-flash'].includes(m)) {
+          m = 'gemini-3.8-flash';
+          localStorage.setItem(GEMINI_MODEL_STORAGE, m);
+        }
+        if (k) {
+          $('geminiApiKey').value = k;
+          $('ocrKeyStatus').textContent = `已從本機載入你的 Gemini API Key（目前模型：${m}），可直接丟截圖辨識裝備。`;
+        }
+        $('geminiModel').value = m;
+      } catch (e) {}
+    }
+
+    $('btnSaveApiKey').addEventListener('click', () => {
+      const k = $('geminiApiKey').value.trim();
+      const m = $('geminiModel').value;
+      if (!k) {
+        showToast('請先貼上 Gemini API Key');
+        return;
+      }
+      try {
+        localStorage.setItem(GEMINI_KEY_STORAGE, k);
+        localStorage.setItem(GEMINI_MODEL_STORAGE, m);
+      } catch (e) {}
+      $('ocrKeyStatus').textContent = `已儲存 API Key（模型：${m}），現在可以直接拖曳或 Ctrl+V 貼上裝備截圖。`;
+      showToast('已儲存 Gemini API Key');
+    });
+
+    $('btnClearApiKey').addEventListener('click', () => {
+      $('geminiApiKey').value = '';
+      try { localStorage.removeItem(GEMINI_KEY_STORAGE); } catch (e) {}
+      $('ocrKeyStatus').textContent = '已清除本機儲存的 API Key。';
+      showToast('已清除 API Key');
+    });
+
+    $('geminiModel').addEventListener('change', () => {
+      try { localStorage.setItem(GEMINI_MODEL_STORAGE, $('geminiModel').value); } catch (e) {}
+    });
+
+    function fileToBase64(file) {
+      return new Promise((resolve, reject) => {
+        const reader = new FileReader();
+        reader.onload = () => {
+          const res = String(reader.result || '');
+          const idx = res.indexOf(',');
+          resolve(idx >= 0 ? res.slice(idx + 1) : res);
+        };
+        reader.onerror = () => reject(new Error('讀取圖片失敗'));
+        reader.readAsDataURL(file);
+      });
+    }
+
+    async function parseGearImageWithGemini(file, target) {
+      const apiKey = $('geminiApiKey').value.trim();
+      const model = $('geminiModel').value || 'gemini-2.5-flash';
+      const statusEl = $(target + 'ImgStatus');
+      if (!apiKey) {
+        statusEl.textContent = '請先在上方填入你的 Gemini API Key';
+        showToast('請先在上方輸入你的 Gemini API Key');
+        $('geminiApiKey').focus();
+        return;
+      }
+
+      statusEl.textContent = '⏳ 正在呼叫 Gemini 辨識裝備詞條...';
+      try {
+        const b64 = await fileToBase64(file);
+        const mimeType = file.type || 'image/png';
+        const prompt = `你是《TBH: Task Bar Hero》裝備數據解析專家。請仔細閱讀這張裝備截圖（可能是主武器如弓/杖/劍，或防具/戒指/飾品），擷取頂部武器白值、固有屬性、所有裝飾槽、雕刻槽與最多 2 個銘文槽，並嚴格回傳 JSON（不要加 markdown 標記）。
+規則：
+1. 頂部主武器白值（只在主武器名稱下方出現「攻擊傷害 XXXX」「每秒攻擊 X.XX」時填寫，非武器填 0）：
+   - wepAtk: 頂部基礎「攻擊傷害」（例如 1543）
+   - wepAs: 頂部「每秒攻擊」（例如 2.10）
+2. 固有屬性欄位（只看「固有屬性」區塊，填純數字，沒有就填 0）：
+   - atk: 固定「攻擊傷害 +X」
+   - atkAdd: 「攻擊傷害提高 X%」
+   - as: 「攻擊速度提高 X%」或「攻擊速度 +X%」
+   - cr: 「暴擊機率 +X%」或「爆擊率 +X%」（固定暴率，非係數）
+   - cd: 「暴擊傷害 +X%」或「爆擊傷害 +X%」
+   - phys: 「物理傷害 +X%」
+   - proj: 「投射物傷害 +X%」
+   - cdr: 「冷卻縮減 +X%」
+3. customAffixes（陣列，最多 5 條，完整列出「裝飾槽」與「雕刻槽」的每一條詞條；沒有就回傳 []）：
+   - stat 必須是以下之一： "crMultPct"（爆擊率係數提高）, "atk"（攻擊傷害+）, "atkAdd"（攻擊傷害+%）, "as"（攻速+%）, "cr"（暴率+%）, "cd"（暴傷+%）, "phys"（物理傷害+%）, "proj"（投射物傷害+%）, "cdr"（冷卻縮減+%）
+   - val 為數字
+4. inscriptions（陣列，最多 2 條，對應「銘文槽」的每一條詞條）：
+   - id 必須是以下之一： "none", "proj_dmg"（投射物傷害%）, "phys_dmg"（物理傷害%）, "as_pct"（攻擊速度%）, "atk_pct"（攻擊傷害+%）, "atk_flat"（固定攻擊傷害+）, "crit_dmg"（暴擊傷害%）, "crit_mult"（暴擊機率乘數%）, "cdr"（冷卻縮減%）, "res_fire"（火抗）, "res_cold"（冰抗）, "res_light"（閃電抗性）, "res_chaos"（混沌抗）, "hp_flat"（最大生命值+）, "hp_pct"（最大生命%）, "life_steal"（生命偷取%）, "aoe_dmg"（範圍傷害%）, "aoe_radius"（效果範圍%）, "skill_dur"（技能持續時間%）, "cast_speed"（施法速度%）
+   - val 為數字
+回傳格式：
+{"itemName":"暗影之弓","wepAtk":1543,"wepAs":2.1,"atk":0,"atkAdd":166.1,"as":0,"cr":4.2,"cd":127,"phys":0,"proj":0,"cdr":0,"customAffixes":[{"stat":"phys","val":127}],"inscriptions":[{"id":"res_light","val":50},{"id":"atk_flat","val":30}]}`;
+
+        const reqBody = JSON.stringify({
+          contents: [{
+            parts: [
+              { text: prompt },
+              { inline_data: { mime_type: mimeType, data: b64 } },
+            ],
+          }],
+          generationConfig: {
+            responseMimeType: 'application/json',
+          },
+        });
+
+        const tryModels = [model, 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'].filter((v, i, a) => a.indexOf(v) === i);
+        let payload = null;
+        let usedModel = model;
+        let lastErr = '';
+
+        for (const m of tryModels) {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(m)}:generateContent`;
+          const resp = await fetch(url, {
+            method: 'POST',
+            headers: {
+              'Content-Type': 'application/json',
+              'x-goog-api-key': apiKey,
+            },
+            body: reqBody,
+          });
+          const body = await resp.json().catch(() => ({}));
+          if (resp.ok) {
+            payload = body;
+            usedModel = m;
+            break;
+          }
+          lastErr = `HTTP ${resp.status}: ${body?.error?.message || resp.statusText || '未知錯誤'}`;
+          // Automatically fall back to the next model on 503 high demand / 429 / 404 / 5xx
+          if (![400, 403, 404, 429, 500, 502, 503, 504].includes(resp.status)) break;
+          statusEl.textContent = `⏳ ${m} 忙碌 (${resp.status})，自動切換備援模型中...`;
+        }
+
+        if (!payload) {
+          throw new Error(lastErr || 'API 呼叫失敗');
+        }
+        const rawText = payload?.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = rawText.replace(/^```json\s*/i, '').replace(/```\s*$/i, '').trim();
+        const data = JSON.parse(cleaned);
+
+        applyOcrToRing(target, data);
+        statusEl.textContent = currentLang === 'en' ? `✅ Parsed: ${data.itemName || 'Gear'}` : `✅ 已辨識：${data.itemName || '裝備'}`;
+        showToast(`已將「${data.itemName || '裝備'}」填入${target === 'old' ? '舊裝備' : '新裝備'}欄`);
+      } catch (err) {
+        const msg = err?.message || '網路或權限錯誤';
+        statusEl.textContent = `❌ ${msg}`;
+        $('ocrKeyStatus').textContent = `最後一次錯誤：${msg}`;
+        showToast(`辨識失敗：${msg.slice(0, 60)}`);
+      }
+    }
+
+    function applyOcrToRing(target, d) {
+      const p = target; // 'old' | 'new'
+      if (p === 'new' && $('syncCustomAffixes').checked) {
+        $('syncCustomAffixes').checked = false;
+        applyCustomSync();
+      }
+      if (d.itemName) {
+        $(p + 'RingTitle').textContent = d.itemName;
+      }
+      const setVal = (suffix, v) => {
+        const n = Number(v);
+        $(p + suffix).value = Number.isFinite(n) ? n : 0;
+      };
+      setVal('WepAtk', d.wepAtk);
+      setVal('WepAs', d.wepAs);
+      setVal('Atk', d.atk);
+      setVal('AtkAdd', d.atkAdd);
+      setVal('As', d.as);
+      setVal('Cr', d.cr);
+      setVal('Cd', d.cd);
+      setVal('Phys', d.phys);
+      setVal('Proj', d.proj);
+      setVal('Cdr', d.cdr);
+
+      // Up to 2 Inscriptions
+      const insList = Array.isArray(d.inscriptions)
+        ? d.inscriptions.slice(0, 2)
+        : (d.inscription ? [d.inscription] : []);
+      [1, 2].forEach((idx) => {
+        const item = insList[idx - 1];
+        const key = `${p}Ins${idx}`;
+        const insId = item?.id || 'none';
+        const validIns = ARCANA_INSCRIPTIONS.some((x) => x.id === insId) ? insId : 'none';
+        $(key + 'Type').value = validIns;
+        if (validIns !== 'none' && Number.isFinite(Number(item?.val))) {
+          $(key + 'Val').value = Number(item.val);
+        }
+        syncInsUi(key);
+      });
+
+      // Up to 5 Custom affixes (auto-expand rows if 4 or 5 detected)
+      const custPrefix = p === 'old' ? 'oldCust' : 'cust';
+      const list = Array.isArray(d.customAffixes) ? d.customAffixes.slice(0, 5) : [];
+      setVisibleCustomSlots(p, Math.max(3, list.length));
+      [1, 2, 3, 4, 5].forEach((idx) => {
+        const item = list[idx - 1];
+        const validStat = item && CUSTOM_AFFIX_TYPES.some((c) => c.id === item.stat) ? item.stat : 'none';
+        $(`${custPrefix}${idx}Type`).value = validStat;
+        $(`${custPrefix}${idx}Val`).value = validStat !== 'none' && Number.isFinite(Number(item.val)) ? Number(item.val) : 0;
+      });
+
+      if (p === 'old' && $('syncCustomAffixes').checked) applyCustomSync();
+      update();
+    }
+
+    // Bind drag-drop, file input, and paste focus for both cards
+    ['old', 'new'].forEach((target) => {
+      const card = $(target + 'RingCard');
+      const drop = $(target + 'ImgDrop');
+      const input = $(target + 'ImgInput');
+
+      card.addEventListener('click', () => { activePasteTarget = target; });
+      card.addEventListener('focusin', () => { activePasteTarget = target; });
+
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('drop-active'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('drop-active'));
+      drop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        drop.classList.remove('drop-active');
+        const f = e.dataTransfer.files?.[0];
+        if (f && f.type.startsWith('image/')) parseGearImageWithGemini(f, target);
+      });
+      input.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (f) parseGearImageWithGemini(f, target);
+        e.target.value = '';
+      });
+    });
+
+    document.addEventListener('paste', (e) => {
+      const items = e.clipboardData?.items;
+      if (!items) return;
+      for (const it of items) {
+        if (it.type && it.type.startsWith('image/')) {
+          const file = it.getAsFile();
+          if (file) {
+            e.preventDefault();
+            parseGearImageWithGemini(file, activePasteTarget);
+          }
+          break;
+        }
+      }
+    });
+
+    // === Bilingual i18n (Traditional Chinese default / Official TBH English) ===
+    const LANG_STORAGE = 'tbh_dps_lab_lang';
+    let currentLang = 'zh';
+    try {
+      const savedLang = localStorage.getItem(LANG_STORAGE);
+      if (savedLang === 'en' || savedLang === 'zh') currentLang = savedLang;
+    } catch (e) {}
+
+    const INS_EN_LABELS = {
+      none: 'No Inscription',
+      proj_dmg: 'Projectile Damage +60~130% [T6-T8]',
+      crit_mult: 'Critical Chance Multiplier +35~50% [T6-T8]',
+      phys_dmg: 'Physical Damage +50~100% [T5-T7]',
+      as_pct: 'Attack Speed +9~15% [T5-T7]',
+      atk_pct: 'Increased Attack Damage +30~70% [T6-T8]',
+      atk_flat: 'Attack Damage +15~100 [T6-T8]',
+      crit_dmg: 'Critical Damage +40~80% [T6-T8]',
+      cdr: 'Cooldown Reduction +8.5~13.0% [T6-T8]',
+      aoe_dmg: 'Increased AoE Damage +60~130% (Skills)',
+      melee_dmg: 'Increased Melee Damage +60~130% (Non-Ranger)',
+      summon_dmg: 'Increased Summon Damage +60~130% (Non-Ranger)',
+      fire_dmg: 'Fire Damage +50~100% [T5-T7]',
+      cold_dmg: 'Cold Damage +50~100% [T5-T7]',
+      light_dmg: 'Lightning Damage +50~100% [T5-T7]',
+      cast_speed: 'Cast Speed +16~30% [T5-T7]',
+      aoe_radius: 'Area of Effect +12~20% [T5-T7]',
+      skill_dur: 'Skill Duration +22~36% [T5-T7]',
+      life_steal: 'Life Leech +3~5% [T5-T7]',
+      hp_flat: 'Max HP +120~210 [T5-T7]',
+      hp_pct: 'Increased Max HP +20~35% (Defense)',
+      armor_flat: 'Armor +250~400 (Defense)',
+      armor_pct: 'Increased Armor +35~50% (Defense)',
+      res_fire: 'Fire Resistance +40~70% (Defense)',
+      res_cold: 'Cold Resistance +40~70% (Defense)',
+      res_light: 'Lightning Resistance +40~70% (Defense)',
+      res_chaos: 'Chaos Resistance +40~70% (Defense)',
+      hp_regen: 'HP Regen / sec +4~10 (Defense)',
+      skill_heal: 'Increased Skill Heal +27~41%',
+    };
+
+    const CUST_EN_LABELS = {
+      none: 'Select affix...',
+      atk: 'Attack Damage +',
+      atkAdd: 'Increased Attack Damage +%',
+      as: 'Attack Speed +%',
+      cr: 'Critical Chance +%',
+      crMultPct: 'Critical Chance Multiplier +%',
+      cd: 'Critical Damage +%',
+      phys: 'Physical Damage +%',
+      proj: 'Projectile Damage +%',
+      cdr: 'Cooldown Reduction +%',
+    };
+
+    const TEXT_MAP_ZH_TO_EN = [
+      ['遊俠 DPS 與換裝模擬器', 'Ranger DPS & Boss Damage Simulator'],
+      ['依據實測驗證公式 · 含物理 / 投射物 / 銘文 / 主武器白值', 'Based on verified TBH combat formulas · Physical / Projectile / Boss Armor'],
+      ['重置為預設數值', 'Reset Defaults'],
+      ['複製試算結果', 'Copy Report'],
+      ['目前實戰普攻 DPS', 'Current Basic DPS'],
+      ['實測校準', 'Verified'],
+      ['換裝後實戰 DPS', 'After Swap DPS'],
+      ['新裝備', 'New Gear'],
+      ['舊裝備', 'Current Gear'],
+      ['單發普攻（換裝前 → 後）', 'Single Hit (Before → After)'],
+      ['預估擊殺王時間 (TTK)', 'Estimated Boss TTK'],
+      ['對王模擬', 'Boss Sim'],
+      ['匯入玩家存檔（`SaveFile_Live.es3` 或解密後的 `.json`）', 'Import Save File (SaveFile_Live.es3 or decrypted .json)'],
+      ['檔案只會在你的瀏覽器本機解析，不會上傳到任何伺服器。', 'Parsed locally in your browser — never uploaded to any server.'],
+      ['選擇檔案', 'Choose File'],
+      ['存檔路徑 (Win+R)：', 'Save Path (Win+R):'],
+      ['複製存檔路徑', 'Copy Save Path'],
+      ['AI 截圖辨識', 'AI Gear OCR'],
+      ['填入 Gemini API Key 即可拖曳或 Ctrl+V 辨識裝備', 'Paste your Gemini API Key to drag-drop or Ctrl+V gear screenshots'],
+      ['免費領取 API Key ↗', 'Get Free API Key ↗'],
+      ['注意：此項非必填，不填也能手動輸入所有數值計算；但若要使用「裝備截圖自動辨識」功能就需要填入。', 'Note: Optional — you can enter all stats manually without a key; only required for AI gear screenshot auto-recognition.'],
+      ['儲存 Key', 'Save Key'],
+      ['清除', 'Clear'],
+      ['直接填入你的遊戲面板數據', 'Enter Your In-Game Ranger Stats'],
+      ['已驗證公式', 'Verified'],
+      ['攻擊傷害 (白字)', 'Attack Damage (White)'],
+      ['攻擊速度 (次/秒)', 'Attack Speed (/s)'],
+      ['面板暴擊機率 (%)', 'Panel Crit Chance (%)'],
+      ['基礎暴擊機率 (%)', 'Base Crit Chance (%)'],
+      ['（手算：遊俠基礎 4% + 武器 / 頭盔 / 裝備固有固定暴率）', '(Manual: Ranger base 4% + Weapon / Helmet flat crit %)'],
+      ['推算暴擊加成係數：', 'Derived Crit Coeff:'],
+      ['暴擊傷害 (%)', 'Critical Damage (%)'],
+      ['物理傷害強化 (%)', 'Physical Damage (%)'],
+      ['增加投射物傷害 (%)', 'Projectile Damage (%)'],
+      ['冷卻縮減 (%)', 'Cooldown Reduction (%)'],
+      ['投射物 / 連擊倍率', 'Multistrike / Projectiles'],
+      ['單發普攻與每秒傷害對比（換裝前 vs 換裝後）', 'Basic Attack & DPS Comparison (Before vs After)'],
+      ['白字 = 攻擊 × (1+物理%) × (1+投射物%)', 'Non-Crit = ATK × (1+Phys%) × (1+Proj%)'],
+      ['單發未暴擊 (白字)', 'Single Hit (Non-Crit)'],
+      ['單發暴擊 (黃字)', 'Single Hit (Crit)'],
+      ['單發平均期望', 'Avg Damage / Hit'],
+      ['每秒普攻 DPS', 'Basic Attack DPS'],
+      ['換裝前', 'Before'],
+      ['換裝後', 'After'],
+      ['裝備替換對比（舊裝備 vs 新裝備）', 'Gear Swap Comparison (Current vs New)'],
+      ['清空全部裝備', 'Clear All Gear'],
+      ['清空', 'Clear'],
+      ['可自由修改詞條測試任意裝備', 'Edit any affix freely to test swaps'],
+      ['主武器頂部白值（非武器留 0）', 'Weapon Base Stats (0 for non-weapons)'],
+      ['武器基礎攻擊', 'Weapon Base ATK'],
+      ['武器每秒攻擊', 'Weapon Attacks/s'],
+      ['攻擊傷害 +', 'Attack Damage +'],
+      ['攻擊傷害 +%', 'Attack Damage +%'],
+      ['攻擊速度 +%', 'Attack Speed +%'],
+      ['暴擊機率 +%', 'Critical Chance +%'],
+      ['暴擊傷害 +%', 'Critical Damage +%'],
+      ['物理傷害 +%', 'Physical Damage +%'],
+      ['投射物傷害 +%', 'Projectile Damage +%'],
+      ['冷卻縮減 +%', 'Cooldown Reduction +%'],
+      ['銘文槽 1（模擬附魔）', 'Inscription 1 (Sim)'],
+      ['銘文槽 1', 'Inscription 1'],
+      ['銘文槽 2', 'Inscription 2'],
+      ['無銘文', 'None'],
+      ['最低', 'Min'],
+      ['中值', 'Mid'],
+      ['頂值', 'Max'],
+      ['裝飾 / 雕刻詞條', 'Decoration / Engraving'],
+      ['+ 新增詞條', '+ Add Affix'],
+      ['+ 新增', '+ Add'],
+      ['同步左邊', 'Sync Left'],
+      ['選圖', 'Image'],
+      ['奧秘銘文卷軸 [T6-T8] 收益排行', 'Inscription DPS Gain Ranking'],
+      ['以你目前設定的「新裝備基礎」為基準，比較單獨洗出各銘文詞條的額外 DPS 提升。', 'Ranked by extra DPS gain added to your current New Gear setup.'],
+      ['銘文詞條', 'Inscription Affix'],
+      ['範圍', 'Range'],
+      ['中值提升', 'Mid Gain'],
+      ['T8 頂值提升', 'Max Gain'],
+      ['套用', 'Apply'],
+      ['完整 DPS 模擬與計算公式', 'Full DPS Simulation & Formula'],
+      ['完整模擬 DPS 公式', 'Full Simulated DPS Formula'],
+      ['單發暴擊（黃字）', 'Single Hit (Crit)'],
+      ['單發未暴擊（白字）', 'Single Hit (Non-Crit)'],
+      ['換裝前 → 後', 'Before → After'],
+      ['王 / 關卡等級', 'Boss / Stage Lv'],
+      ['王護甲值', 'Boss Armor'],
+      ['王生命值 (HP)', 'Boss Max HP'],
+      ['各層乘數拆解（Before → After）', 'Multiplier Breakdown (Before → After)'],
+      ['遊俠技能 DPS 模擬（最多選 2 個）', 'Ranger Skills DPS Simulation (Max 2)'],
+      ['啟用技能計算', 'Include Skills'],
+      ['快速射擊', 'Rapid Fire'],
+      ['每 5 次普攻', 'Every 5 hits'],
+      ['箭數', 'Arrows'],
+      ['穿透之箭', 'Piercing Arrow'],
+      ['每 13 次普攻', 'Every 13 hits'],
+      ['穿刺射擊', 'Skewer Shot'],
+      ['每 8 次普攻', 'Every 8 hits'],
+      ['力量祝福（隊友光環）', 'Blessing of Might (Party Aura)'],
+      ['額外增益 · 不佔技能格', 'Extra Buff · Free Slot'],
+      ['雙子聖物匣（共鳴效果）', 'Twin Reliquary (Resonance)'],
+      ['聖物開關', 'Relic Toggle'],
+      ['僅影響技能：投射物 +1 ｜ 技能投射物傷害 −30%', 'Skill Projectiles +1 | Projectile DMG -30%'],
+      ['計算層', 'Layer'],
+      ['原本', 'Before'],
+      ['變化', 'Delta'],
+    ];
+
+    const TEXT_MAP_EN_TO_ZH = TEXT_MAP_ZH_TO_EN.map(([z, e]) => [e, z]);
+
+    function walkAndTranslateTextNodes(lang) {
+      const pairs = lang === 'en' ? TEXT_MAP_ZH_TO_EN : TEXT_MAP_EN_TO_ZH;
+      const map = new Map(pairs);
+      const walker = document.createTreeWalker(document.body, NodeFilter.SHOW_TEXT);
+      let node;
+      while ((node = walker.nextNode())) {
+        const trimmed = node.nodeValue.trim();
+        if (!trimmed) continue;
+        if (map.has(trimmed)) {
+          node.nodeValue = node.nodeValue.replace(trimmed, map.get(trimmed));
+        }
+      }
+    }
+
+    function applyLanguage(lang) {
+      currentLang = lang;
+      try { localStorage.setItem(LANG_STORAGE, lang); } catch (e) {}
+      document.documentElement.lang = lang === 'en' ? 'en' : 'zh-Hant';
+      document.title = lang === 'en' ? 'TBH Ranger DPS & Boss Simulator' : 'TBH 遊俠 DPS 與換裝模擬器';
+      $('btnLang').textContent = lang === 'en' ? '中文' : 'EN';
+
+      walkAndTranslateTextNodes(lang);
+
+      // Update dropdown option labels while preserving selected values
+      INS_KEYS.forEach((k) => {
+        const sel = $(k + 'Type');
+        const curVal = sel.value;
+        sel.innerHTML = ARCANA_INSCRIPTIONS.map((i) => {
+          const lbl = lang === 'en' ? (INS_EN_LABELS[i.id] || i.label) : i.label;
+          return `<option value="${i.id}">${lbl}</option>`;
+        }).join('');
+        sel.value = curVal;
+      });
+
+      [1, 2, 3, 4, 5].forEach((n) => {
+        [`oldCust${n}Type`, `cust${n}Type`].forEach((id) => {
+          const sel = $(id);
+          const curVal = sel.value;
+          sel.innerHTML = CUSTOM_AFFIX_TYPES.map((c) => {
+            const lbl = lang === 'en' ? (CUST_EN_LABELS[c.id] || c.label) : c.label;
+            return `<option value="${c.id}">${lbl}</option>`;
+          }).join('');
+          sel.value = curVal;
+        });
+      });
+
+      // Update placeholders & dynamic status text
+      $('geminiApiKey').placeholder = lang === 'en'
+        ? 'Paste your Gemini API Key (AQ... or AIza...)'
+        : '貼上你的 Gemini API Key (AQ... 或 AIza...)';
+      if ($('oldImgStatus').textContent.includes('📷')) {
+        $('oldImgStatus').textContent = lang === 'en'
+          ? '📷 Drag / Ctrl+V Current Gear screenshot'
+          : '📷 拖曳 / 貼上「舊裝備」截圖自動辨識';
+      }
+      if ($('newImgStatus').textContent.includes('📷')) {
+        $('newImgStatus').textContent = lang === 'en'
+          ? '📷 Drag / Ctrl+V New Gear screenshot'
+          : '📷 拖曳 / 貼上「新裝備」截圖自動辨識';
+      }
+
+      // Update chart labels if initialized
+      if (dpsChart) {
+        dpsChart.data.labels = lang === 'en'
+          ? ['Panel Basic DPS', 'Full Simulated DPS']
+          : ['普攻面板 DPS', '完整模擬 DPS'];
+        dpsChart.data.datasets[0].label = lang === 'en' ? 'Before' : '換裝前';
+        dpsChart.data.datasets[1].label = lang === 'en' ? 'After (New Gear)' : '換裝後（新裝備）';
+        dpsChart.update();
+      }
+    }
+
+    $('btnLang').addEventListener('click', () => {
+      applyLanguage(currentLang === 'zh' ? 'en' : 'zh');
+      update();
+      if (currentLang === 'en') walkAndTranslateTextNodes('en');
+    });
+
+    // Skill controls (enforce max 2 selected)
+    $('enableSkills').addEventListener('change', update);
+    $('buffBlessing').addEventListener('change', update);
+    $('buffBlessingLv').addEventListener('change', update);
+    $('relicTwin').addEventListener('change', update);
+    ['skRapidLv', 'skRapidArrows', 'skPierceLv', 'skSkewerLv'].forEach((id) => {
+      $(id).addEventListener('change', update);
+      $(id).addEventListener('input', update);
+    });
+    document.querySelectorAll('.skill-chk').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const checked = document.querySelectorAll('.skill-chk:checked');
+        if (checked.length > 2) {
+          chk.checked = false;
+          showToast(currentLang === 'en' ? 'You can select at most 2 skills!' : '最多只能選擇 2 個技能！');
+          return;
+        }
+        update();
+      });
+    });
+
+    loadGeminiConfig();
+
+    // Initial render
+    INS_KEYS.forEach(syncInsUi);
+    update();
+    if (currentLang === 'en') {
+      applyLanguage('en');
+    }
+    // Background visit log for Netlify deployment (never sends API keys or user stats)
+    try {
+      const host = location.hostname || '';
+      if (host && host !== 'localhost' && host !== '127.0.0.1' && !host.includes('googleusercontent') && location.protocol === 'https:') {
+        fetch('/.netlify/functions/log-visit', { method: 'POST', keepalive: true }).catch(() => {});
+      }
+    } catch (e) {}
+  </script>
+</body>
+</html>
