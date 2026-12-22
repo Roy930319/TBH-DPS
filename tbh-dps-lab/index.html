@@ -77,6 +77,20 @@
     <!-- Toast -->
     <div id="toast" class="hidden fixed bottom-5 right-5 z-50 px-4 py-2.5 rounded-xl bg-surface-800 border border-emerald-500/40 text-sm text-emerald-200 shadow-xl transition-opacity"></div>
 
+    <!-- Mode Tabs -->
+    <nav class="flex flex-wrap items-center gap-2 p-1.5 rounded-xl bg-surface-900 border border-surface-700/80 w-fit max-w-full">
+      <button id="tabBtnSingle" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white transition shadow-sm">
+        遊俠換裝模擬
+      </button>
+      <button id="tabBtnMage" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-zinc-300 hover:bg-surface-800 transition">
+        法師換裝模擬 (Beta)
+      </button>
+      <button id="tabBtnMulti" type="button" class="px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-zinc-300 hover:bg-surface-800 transition">
+        多人傷害對比（2人以上）
+      </button>
+    </nav>
+
+    <div id="viewSingle" class="space-y-5">
     <!-- Top KPI Strip -->
     <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
       <div class="rounded-xl bg-surface-900 border border-surface-700/80 p-4">
@@ -830,6 +844,590 @@
         </section>
       </div>
     </div>
+    </div>
+
+    <!-- Multi-Player Comparison View -->
+    <div id="viewMulti" class="hidden space-y-5">
+      <!-- Multi-player toolbar & shared buff toggles -->
+      <section class="rounded-xl bg-surface-900 border border-indigo-500/35 p-4 sm:p-5 space-y-4">
+        <div class="flex flex-wrap items-center justify-between gap-3">
+          <div>
+            <h2 class="text-sm sm:text-base font-semibold text-zinc-100">多人傷害對比（支援 2 人以上）</h2>
+            <p class="text-xs text-zinc-400 mt-0.5">可手動填寫各角色面板，或直接貼上「短碼／專屬網址」快速匯入並排行比較。</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <button id="btnImportCurrentToCompare" type="button" class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium text-emerald-300 transition">
+              + 匯入單人分頁數值
+            </button>
+            <button id="btnAddComparePlayer" type="button" class="px-3 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-semibold text-white transition">
+              + 新增角色
+            </button>
+            <button id="btnResetCompare" type="button" class="px-3 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs font-medium text-zinc-300 transition">
+              重置範例
+            </button>
+          </div>
+        </div>
+
+        <div class="pt-2.5 border-t border-surface-700/70 text-[11px] text-zinc-400">
+          每位角色卡皆可<span class="text-amber-200 font-medium">單獨勾選</span>「力量祝福（Lv.5 / Lv.7）」、「雙子聖物匣」與「遊俠技能」，方便比較不同配裝流派。
+        </div>
+      </section>
+
+      <!-- Ranking Table & Chart -->
+      <section class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <div class="xl:col-span-7 rounded-xl bg-surface-900 border border-surface-700/80 p-4 sm:p-5 space-y-3">
+          <div class="flex items-center justify-between gap-2">
+            <h3 class="text-sm font-semibold text-zinc-100">傷害排行榜（由高到低）</h3>
+            <span id="cmpPlayerCountBadge" class="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[11px] font-mono">2 人對比</span>
+          </div>
+          <div class="overflow-x-auto">
+            <table class="w-full text-xs font-mono border-collapse">
+              <thead>
+                <tr class="border-b border-surface-700 text-zinc-400">
+                  <th class="py-2 pr-2 text-left font-sans">排名 / 角色</th>
+                  <th class="py-2 px-2 text-right">白字攻擊</th>
+                  <th class="py-2 px-2 text-right">攻速</th>
+                  <th class="py-2 px-2 text-right">單發白字</th>
+                  <th class="py-2 px-2 text-right">單發黃字</th>
+                  <th class="py-2 px-2 text-right">總計 DPS</th>
+                  <th class="py-2 pl-2 text-right">與第 1 名差距</th>
+                </tr>
+              </thead>
+              <tbody id="cmpRankBody" class="divide-y divide-surface-800/80"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <div class="xl:col-span-5 rounded-xl bg-surface-900 border border-surface-700/80 p-4 sm:p-5 space-y-3">
+          <h3 class="text-sm font-semibold text-zinc-100">多人 DPS 長條對比圖</h3>
+          <div class="relative h-72">
+            <canvas id="cmpDpsChart"></canvas>
+          </div>
+        </div>
+      </section>
+
+      <!-- Editable Player Cards Grid -->
+      <section id="comparePlayersGrid" class="grid grid-cols-1 lg:grid-cols-2 gap-4"></section>
+    </div>
+
+    <!-- Mage Simulator View (Phase 2: Fire Basic + 4 Skills + Short Code + AI Gear OCR) -->
+    <div id="viewMage" class="hidden space-y-5">
+      <!-- Top KPI Strip -->
+      <section class="grid grid-cols-2 lg:grid-cols-4 gap-3">
+        <div class="rounded-xl bg-surface-900 border border-orange-500/35 p-4">
+          <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+            <span>目前法師總計 DPS</span>
+            <span class="px-1.5 py-0.5 rounded bg-orange-500/15 text-orange-300 font-medium">火普攻 + 技能</span>
+          </div>
+          <div id="mKpiBaseDps" class="text-2xl font-bold font-mono text-zinc-100">--</div>
+          <div id="mKpiBaseSub" class="text-xs text-zinc-500 mt-1">普攻 -- · 技能 --</div>
+        </div>
+
+        <div class="rounded-xl bg-surface-900 border border-purple-500/40 p-4">
+          <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+            <span>換裝後法師總計 DPS</span>
+            <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-purple-300 font-medium">新裝備</span>
+          </div>
+          <div id="mKpiNewDps" class="text-2xl font-bold font-mono text-purple-200">--</div>
+          <div id="mKpiDeltaDps" class="text-xs font-mono text-emerald-400 mt-1">+0 (+0.00%)</div>
+        </div>
+
+        <div class="rounded-xl bg-surface-900 border border-amber-500/35 p-4">
+          <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+            <span>技能總計 DPS（換裝後）</span>
+            <span class="px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-300 font-medium">換裝前 → 後</span>
+          </div>
+          <div id="mKpiSkillDps" class="text-2xl font-bold font-mono text-amber-300">--</div>
+          <div id="mKpiSkillDiff" class="text-xs font-mono text-zinc-400 mt-1">原 -- (+0.00%)</div>
+        </div>
+
+        <div class="rounded-xl bg-surface-900 border border-sky-500/35 p-4">
+          <div class="flex items-center justify-between text-xs text-zinc-400 mb-1">
+            <span>普攻單發暴擊（黃字）</span>
+            <span class="px-1.5 py-0.5 rounded bg-sky-500/15 text-sky-300 font-medium">火 × 投射</span>
+          </div>
+          <div id="mKpiBasicCrit" class="text-2xl font-bold font-mono text-sky-300">--</div>
+          <div id="mKpiBasicDiff" class="text-xs font-mono text-zinc-400 mt-1">原 -- (+0.00%)</div>
+        </div>
+      </section>
+
+      <!-- Stage Monster HP % Check Bar (3-9 vs Plague P3-20) -->
+      <section class="rounded-xl bg-surface-900 border border-emerald-500/30 px-4 py-3 space-y-2.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <span class="text-xs font-semibold text-zinc-200">關卡怪血斬殺線（單發黃字佔比）：</span>
+            <div class="inline-flex rounded-lg bg-surface-950 p-0.5 border border-surface-700 text-[11px]">
+              <button id="mStageBtnP320" type="button" class="px-2.5 py-1 rounded-md bg-rose-600 text-white font-semibold transition">瘟疫 P3-20</button>
+              <button id="mStageBtn39" type="button" class="px-2.5 py-1 rounded-md text-zinc-300 hover:bg-surface-800 font-medium transition">3-9 深淵之核</button>
+            </div>
+          </div>
+          <div id="mStageHpMeta" class="text-[11px] font-mono text-zinc-400">
+            平均怪血 17,615,931 ｜ 最硬怪（木頭人）40,952,376
+          </div>
+        </div>
+        <div id="mStagePctRow" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs font-mono"></div>
+      </section>
+
+      <div class="grid grid-cols-1 xl:grid-cols-12 gap-5">
+        <!-- Left Column: Mage Stats, Short Code, Skills & Gear Swap -->
+        <div class="xl:col-span-7 space-y-5">
+          <!-- Mage Panel Stats -->
+          <section class="rounded-xl bg-surface-900 border border-orange-500/35 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-zinc-100">法師面板數據（普攻為火焰 × 投射物）</h2>
+                <p class="text-xs text-zinc-400 mt-0.5">冷卻縮減硬上限 75%；施法耗時依資料挖掘公式 <span class="font-mono text-orange-300">動畫中段 ÷ 施法速度 + 固定前後搖</span> 計算。</p>
+              </div>
+              <button id="mBtnReset" type="button" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700 text-xs text-zinc-300 transition">重置法師數值</button>
+            </div>
+
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <label class="rounded-lg bg-surface-850 border border-orange-500/30 p-2.5 text-[11px] text-zinc-300 space-y-1">
+                <span>攻擊傷害 (白字)</span>
+                <input id="mAtkTotal" type="number" step="10" value="10000" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-orange-400" />
+              </label>
+              <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-2.5 text-[11px] text-zinc-300 space-y-1">
+                <span>攻擊速度 (次/秒)</span>
+                <input id="mAsTotal" type="number" step="0.01" value="1.50" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-orange-400" />
+              </label>
+              <label class="rounded-lg bg-surface-850 border border-purple-500/35 p-2.5 text-[11px] text-purple-200 space-y-1">
+                <span>施法速度 (倍率)</span>
+                <input id="mCastSpeed" type="number" min="0.1" step="0.05" value="1.00" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-purple-500/40 font-mono text-zinc-100 text-xs focus:outline-none focus:border-purple-400" />
+              </label>
+              <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-2.5 text-[11px] text-zinc-300 space-y-1">
+                <span>冷卻縮減 (% · 上限75)</span>
+                <input id="mCdrPct" type="number" min="0" max="100" step="0.5" value="25" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-orange-400" />
+              </label>
+
+              <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-2.5 text-[11px] text-zinc-300 space-y-1">
+                <span>面板暴擊機率 (%)</span>
+                <input id="mCrTotal" type="number" step="0.1" value="50" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-orange-400" />
+              </label>
+              <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-2.5 text-[11px] text-zinc-300 space-y-1">
+                <span>暴擊傷害 (%)</span>
+                <input id="mCdTotal" type="number" step="1" value="300" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-orange-400" />
+              </label>
+              <label class="rounded-lg bg-surface-850 border border-orange-500/25 p-2.5 text-[11px] text-orange-200 space-y-1">
+                <span>火焰傷害 (%)</span>
+                <input id="mFirePct" type="number" step="1" value="300" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-orange-400" />
+              </label>
+              <label class="rounded-lg bg-surface-850 border border-sky-500/25 p-2.5 text-[11px] text-sky-200 space-y-1">
+                <span>冰冷傷害 (%)</span>
+                <input id="mColdPct" type="number" step="1" value="100" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-sky-400" />
+              </label>
+
+              <label class="rounded-lg bg-surface-850 border border-yellow-500/25 p-2.5 text-[11px] text-yellow-200 space-y-1">
+                <span>雷電傷害 (%)</span>
+                <input id="mLightPct" type="number" step="1" value="100" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-yellow-400" />
+              </label>
+              <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-2.5 text-[11px] text-zinc-300 space-y-1">
+                <span>增加投射物傷害 (%)</span>
+                <input id="mProjPct" type="number" step="1" value="150" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-orange-400" />
+              </label>
+              <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-2.5 text-[11px] text-zinc-300 space-y-1">
+                <span>增加範圍傷害 (%)</span>
+                <input id="mAoePct" type="number" step="1" value="150" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-orange-400" />
+              </label>
+              <label class="rounded-lg bg-surface-850 border border-rose-500/25 p-2.5 text-[11px] text-rose-200 space-y-1">
+                <span>增加召喚物傷害 (%)</span>
+                <input id="mSummonPct" type="number" step="1" value="0" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-rose-400" />
+              </label>
+
+              <label class="rounded-lg bg-surface-850 border border-surface-700/70 p-2.5 text-[11px] text-zinc-300 space-y-1 col-span-2 sm:col-span-4">
+                <span>技能持續時間 (%)（影響烈焰九頭蛇等持續類技能覆蓋率）</span>
+                <input id="mDurPct" type="number" step="1" value="0" class="w-full sm:w-40 block px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100 text-xs focus:outline-none focus:border-orange-400" />
+              </label>
+            </div>
+
+            <!-- Mage Base Crit Chance & Auto-Derived Crit Chance Coefficient Bar -->
+            <div class="rounded-xl bg-surface-850/90 border border-sky-500/30 p-3 space-y-2">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <label class="inline-flex items-center gap-2 text-xs font-medium text-sky-200">
+                    <span>基礎暴擊機率 (%)</span>
+                    <input id="mCrBase" type="number" min="0" max="100" step="0.1" value="8.0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-sky-500/40 font-mono text-zinc-100 text-xs text-right focus:outline-none focus:border-sky-400" />
+                  </label>
+                  <span class="text-[11px] text-zinc-400">（手算：法師基礎 5% + 天賦樹 3% + 頭盔 / 武器 / 裝備固有固定暴率；天賦暴率係數 +60% 已自動包含在右側推算係數）</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 rounded-lg bg-surface-950 border border-sky-500/30 px-3 py-1.5">
+                  <span class="text-[11px] text-zinc-400">推算暴擊加成係數：</span>
+                  <span id="mDispCrCoeff" class="text-xs font-bold font-mono text-sky-300">+0.0% (×1.00)</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Mage Total ATK% Bucket & Default-Open Reverse-Calc Bar -->
+            <div class="rounded-xl bg-surface-850/90 border border-amber-500/40 p-3 space-y-2.5">
+              <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5 flex-wrap">
+                  <label class="inline-flex items-center gap-2 text-xs font-medium text-amber-200">
+                    <span>總攻擊傷害加成 (%)</span>
+                    <input id="mAtkBucketBase" type="number" min="0" max="5000" step="0.5" value="70" class="w-24 px-2 py-1 rounded bg-surface-950 border border-amber-500/40 font-mono text-zinc-100 text-xs text-right focus:outline-none focus:border-amber-400" />
+                  </label>
+                  <button id="mBtnToggleAtkCalib" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600/30 hover:bg-amber-600/45 border border-amber-400/50 text-[11px] font-semibold text-amber-100 transition">
+                    收合反推工具 ▲
+                  </button>
+                  <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">推薦預設使用</span>
+                </div>
+                <div class="flex items-center gap-2 shrink-0 rounded-lg bg-surface-950 border border-amber-500/30 px-3 py-1.5">
+                  <span class="text-[11px] text-zinc-400">推算基礎固定攻擊：</span>
+                  <span id="mDispFlatAtk" class="text-xs font-bold font-mono text-amber-300">-- (×1.70)</span>
+                </div>
+              </div>
+
+              <div id="mAtkCalibPanel" class="pt-2.5 border-t border-amber-500/25 space-y-2">
+                <div class="text-[11px] text-amber-100/90">
+                  不用自己加總全身裝備！隨便穿／脫「單一件」含固定攻擊或攻擊+%的裝備，填入前後白字就能自動反推最準數值：
+                </div>
+                <div class="flex flex-wrap items-end gap-2 text-[11px]">
+                  <label class="text-zinc-300 space-y-1">
+                    <span>測試方式</span>
+                    <select id="mAtkCalibMode" class="block px-2 py-1.5 rounded bg-surface-950 border border-surface-700 text-xs text-zinc-100 focus:outline-none focus:border-amber-400">
+                      <option value="flat">換固定攻擊 +X</option>
+                      <option value="pct">換攻擊傷害 +Y%</option>
+                      <option value="dual">同時改兩種 (主武器)</option>
+                    </select>
+                  </label>
+                  <label class="text-zinc-300 space-y-1">
+                    <span>原本白字</span>
+                    <input id="mAtkCalibBefore" type="number" step="1" placeholder="例：10000" class="block w-24 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-xs text-zinc-100 text-right focus:outline-none focus:border-amber-400" />
+                  </label>
+                  <label class="text-zinc-300 space-y-1">
+                    <span>換裝後白字</span>
+                    <input id="mAtkCalibAfter" type="number" step="1" placeholder="例：15000" class="block w-24 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-xs text-zinc-100 text-right focus:outline-none focus:border-amber-400" />
+                  </label>
+                  <label class="text-zinc-300 space-y-1">
+                    <span id="mAtkCalibDeltaLabel">固定攻擊變化 X</span>
+                    <input id="mAtkCalibDelta" type="number" step="0.1" placeholder="例：1000" class="block w-24 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-xs text-zinc-100 text-right focus:outline-none focus:border-amber-400" />
+                  </label>
+                  <label id="mAtkCalibPctWrap" class="hidden text-zinc-300 space-y-1">
+                    <span>攻擊傷害%變化 Y</span>
+                    <input id="mAtkCalibPctDelta" type="number" step="0.1" placeholder="例：150" class="block w-24 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-xs text-zinc-100 text-right focus:outline-none focus:border-amber-400" />
+                  </label>
+                  <button id="mBtnApplyAtkCalib" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-semibold text-zinc-950 transition shadow-sm">
+                    一鍵反推並套用
+                  </button>
+                </div>
+                <div id="mAtkCalibStatus" class="text-[11px] font-mono text-zinc-400">小提醒：變化量填正數即可；若選「同時改兩種」會自動解一元二次方程式並列出候選解。</div>
+                <div id="mAtkCalibRoots" class="hidden flex flex-wrap gap-2 pt-1"></div>
+              </div>
+            </div>
+
+            <!-- Mage Panel Stats Short Code & Share URL (?ms=...) -->
+            <div class="rounded-xl bg-surface-850/90 border border-indigo-500/35 p-3 space-y-2">
+              <div class="flex flex-wrap items-center justify-between gap-2">
+                <div class="flex items-center gap-2">
+                  <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-semibold">法師短碼</span>
+                  <span class="text-xs font-medium text-indigo-200">法師 15 項面板短碼與專屬網址</span>
+                </div>
+                <span class="text-[11px] text-zinc-400">一鍵打包上方 15 項法師數值，打開 ?ms= 網址自動切至法師還原</span>
+              </div>
+              <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
+                <input id="mStatCode" type="text" placeholder="點擊「產生並複製短碼」或貼上法師短碼 / 網址..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-surface-950 border border-surface-700 focus:border-indigo-400 font-mono text-[11px] text-indigo-100 placeholder:text-zinc-500 focus:outline-none" />
+                <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5 shrink-0">
+                  <button id="mBtnGenCode" type="button" class="flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-xs font-medium text-white transition">產生並複製短碼</button>
+                  <button id="mBtnCopyUrl" type="button" class="flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 text-xs font-medium text-sky-200 transition">複製專屬網址</button>
+                  <button id="mBtnApplyCode" type="button" class="flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-indigo-500/25 border border-indigo-500/40 text-xs font-medium text-indigo-200 transition">套用短碼</button>
+                </div>
+              </div>
+              <div id="mStatCodeStatus" class="text-[11px] font-mono text-zinc-500 break-words">使用法師專屬 Base64url 編碼（v0x10，含校驗碼，與遊俠短碼互不衝突）</div>
+            </div>
+          </section>
+
+          <!-- Mage Skills Module (4 Skills: Fireball, Ice Orb, Lightning, Flame Hydra) -->
+          <section class="rounded-xl bg-surface-900 border border-orange-500/30 p-4 sm:p-5 space-y-3.5">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-orange-200">法師技能 DPS 模擬（最多選 2 個）</h2>
+                <p class="text-xs text-zinc-400 mt-0.5">Lv.1~5 來自技能樹，Lv.6*~10* 來自「全技能等級」裝備；週期 ＝ 實際冷卻 ＋ 實際施法耗時。</p>
+              </div>
+              <span class="px-2.5 py-1 rounded-lg bg-orange-500/15 border border-orange-500/35 text-[11px] font-medium text-orange-200">自動扣除施法佔用普攻</span>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+              <!-- Skill 1: Fireball -->
+              <div class="rounded-xl bg-surface-850 border border-orange-500/35 p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-orange-200 cursor-pointer select-none">
+                    <input id="mSkFireball" type="checkbox" checked class="mage-skill-chk rounded accent-orange-500" />
+                    <span>火球術</span>
+                  </label>
+                  <span class="text-[10px] font-mono text-zinc-400">CD 6s · 1.00/CS+0.45s</span>
+                </div>
+                <select id="mSkFireballLv" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 text-xs font-mono text-zinc-100">
+                  <option value="1">Lv.1 (270%)</option><option value="2">Lv.2 (295%)</option><option value="3">Lv.3 (320%)</option><option value="4">Lv.4 (345%)</option><option value="5" selected>Lv.5 (370%)</option>
+                  <option value="6">Lv.6* (395%)</option><option value="7">Lv.7* (420%)</option><option value="8">Lv.8* (445%)</option><option value="9">Lv.9* (470%)</option><option value="10">Lv.10* (495%)</option>
+                </select>
+                <div id="mSkFireballInfo" class="text-[11px] font-mono text-zinc-400">週期 --s · 施法佔比 --%</div>
+                <div id="mSkFireballDps" class="text-xs font-mono text-emerald-400">DPS: -- → --</div>
+              </div>
+
+              <!-- Skill 2: Ice Orb -->
+              <div class="rounded-xl bg-surface-850 border border-sky-500/35 p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-sky-200 cursor-pointer select-none">
+                    <input id="mSkIceOrb" type="checkbox" class="mage-skill-chk rounded accent-sky-500" />
+                    <span>冰球術</span>
+                  </label>
+                  <span class="text-[10px] font-mono text-zinc-400">CD 8s · 1.00/CS+0.25s</span>
+                </div>
+                <select id="mSkIceOrbLv" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 text-xs font-mono text-zinc-100">
+                  <option value="1">Lv.1 (150%)</option><option value="2">Lv.2 (162%)</option><option value="3">Lv.3 (174%)</option><option value="4">Lv.4 (186%)</option><option value="5" selected>Lv.5 (198%)</option>
+                  <option value="6">Lv.6* (210%)</option><option value="7">Lv.7* (222%)</option><option value="8">Lv.8* (234%)</option><option value="9">Lv.9* (246%)</option><option value="10">Lv.10* (258%)</option>
+                </select>
+                <div id="mSkIceOrbInfo" class="text-[11px] font-mono text-zinc-400">週期 --s · 施法佔比 --%</div>
+                <div id="mSkIceOrbDps" class="text-xs font-mono text-sky-300">DPS: -- → --</div>
+              </div>
+
+              <!-- Skill 3: Lightning -->
+              <div class="rounded-xl bg-surface-850 border border-yellow-500/35 p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-yellow-200 cursor-pointer select-none">
+                    <input id="mSkLightning" type="checkbox" class="mage-skill-chk rounded accent-yellow-400" />
+                    <span>閃電術</span>
+                  </label>
+                  <span class="text-[10px] font-mono text-zinc-400">CD 15s · 1.50/CS+0.40s · AOE</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select id="mSkLightningLv" class="flex-1 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 text-xs font-mono text-zinc-100">
+                    <option value="1">Lv.1 (255%)</option><option value="2">Lv.2 (282%)</option><option value="3">Lv.3 (309%)</option><option value="4">Lv.4 (336%)</option><option value="5" selected>Lv.5 (363%)</option>
+                    <option value="6">Lv.6* (390%)</option><option value="7">Lv.7* (417%)</option><option value="8">Lv.8* (444%)</option><option value="9">Lv.9* (471%)</option><option value="10">Lv.10* (498%)</option>
+                  </select>
+                  <label class="inline-flex items-center gap-1 px-2 py-1.5 rounded bg-surface-950 border border-yellow-500/40 text-[10px] text-yellow-200 cursor-pointer select-none shrink-0" title="獨特詞條（如 Frozen Orb）：閃電術冷卻時間再 ÷2">
+                    <input id="mSkLightningHalfCd" type="checkbox" class="rounded accent-yellow-400" />
+                    <span>冰凍法球 (冷卻÷2)</span>
+                  </label>
+                </div>
+                <div id="mSkLightningInfo" class="text-[11px] font-mono text-zinc-400">週期 --s · 施法佔比 --%</div>
+                <div id="mSkLightningDps" class="text-xs font-mono text-yellow-300">未啟用</div>
+              </div>
+
+              <!-- Skill 4: Flame Hydra -->
+              <div class="rounded-xl bg-surface-850 border border-rose-500/35 p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-rose-200 cursor-pointer select-none">
+                    <input id="mSkHydra" type="checkbox" checked class="mage-skill-chk rounded accent-rose-500" />
+                    <span>烈焰九頭蛇</span>
+                  </label>
+                  <span class="text-[10px] font-mono text-zinc-400">CD 13s · 持續10s · 實測不吃雙子聖物匣</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select id="mSkHydraLv" class="flex-1 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 text-xs font-mono text-zinc-100">
+                    <option value="1">Lv.1 (實打 330%)</option><option value="2">Lv.2 (實打 345%)</option><option value="3">Lv.3 (實打 360%)</option><option value="4">Lv.4 (實打 375%)</option><option value="5" selected>Lv.5 (實打 390%)</option>
+                    <option value="6">Lv.6* (實打 405%)</option><option value="7">Lv.7* (實打 420%)</option><option value="8">Lv.8* (實打 435%)</option><option value="9">Lv.9* (實打 450%)</option><option value="10">Lv.10* (實打 465%)</option>
+                  </select>
+                  <label class="inline-flex items-center gap-1 px-2 py-1.5 rounded bg-surface-950 border border-rose-500/35 text-[10px] text-rose-200 cursor-pointer select-none shrink-0" title="裝備九頭蛇攻速詞條：每秒射速由 2 球變為 6 球">
+                    <input id="mSkHydraFast" type="checkbox" class="rounded accent-rose-500" />
+                    <span>3倍射速</span>
+                  </label>
+                </div>
+                <div id="mSkHydraInfo" class="text-[11px] font-mono text-zinc-400">覆蓋率 --% · 2球/秒 · 施法佔比 --%</div>
+                <div id="mSkHydraDps" class="text-xs font-mono text-rose-300">DPS: -- → --</div>
+              </div>
+
+              <!-- Skill 5: Blizzard -->
+              <div class="rounded-xl bg-surface-850 border border-cyan-500/35 p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-cyan-200 cursor-pointer select-none">
+                    <input id="mSkBlizzard" type="checkbox" class="mage-skill-chk rounded accent-cyan-400" />
+                    <span>暴風雪</span>
+                  </label>
+                  <span class="text-[10px] font-mono text-zinc-400">CD 22s · 0.50/CS+0.40s · AOE</span>
+                </div>
+                <div class="flex items-center gap-2">
+                  <select id="mSkBlizzardLv" class="flex-1 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 text-xs font-mono text-zinc-100">
+                    <option value="1">Lv.1 (50%/跳)</option><option value="2">Lv.2 (66%/跳)</option><option value="3">Lv.3 (82%/跳)</option><option value="4">Lv.4 (98%/跳)</option><option value="5" selected>Lv.5 (114%/跳)</option>
+                    <option value="6">Lv.6* (130%/跳)</option><option value="7">Lv.7* (146%/跳)</option><option value="8">Lv.8* (162%/跳)</option><option value="9">Lv.9* (178%/跳)</option><option value="10">Lv.10* (194%/跳)</option>
+                  </select>
+                  <label class="inline-flex items-center gap-1 text-[10px] text-zinc-400 shrink-0" title="範圍內停留秒數（預設 6 秒，每 0.6 秒跳 1 次共 10 跳）">
+                    <span>秒數</span>
+                    <input id="mSkBlizzardSec" type="number" min="0.6" max="30" step="0.6" value="6" class="w-14 px-1.5 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-xs text-zinc-100 text-right" />
+                  </label>
+                </div>
+                <div id="mSkBlizzardInfo" class="text-[11px] font-mono text-zinc-400">週期 --s · 施法佔比 --%</div>
+                <div id="mSkBlizzardDps" class="text-xs font-mono text-cyan-300">未啟用</div>
+              </div>
+
+              <!-- Skill 6: Meteor Strike -->
+              <div class="rounded-xl bg-surface-850 border border-red-500/35 p-3.5 space-y-2">
+                <div class="flex items-center justify-between gap-2">
+                  <label class="inline-flex items-center gap-2 text-xs font-semibold text-red-200 cursor-pointer select-none">
+                    <input id="mSkMeteor" type="checkbox" class="mage-skill-chk rounded accent-red-500" />
+                    <span>隕石打擊</span>
+                  </label>
+                  <span class="text-[10px] font-mono text-zinc-400">CD 18s · 0.50/CS+0.40s · AOE</span>
+                </div>
+                <select id="mSkMeteorLv" class="w-full px-2 py-1.5 rounded bg-surface-950 border border-surface-700 text-xs font-mono text-zinc-100">
+                  <option value="1">Lv.1 (550%)</option><option value="2">Lv.2 (595%)</option><option value="3">Lv.3 (640%)</option><option value="4">Lv.4 (685%)</option><option value="5" selected>Lv.5 (730%)</option>
+                  <option value="6">Lv.6* (775%)</option><option value="7">Lv.7* (820%)</option><option value="8">Lv.8* (865%)</option><option value="9">Lv.9* (910%)</option><option value="10">Lv.10* (955%)</option>
+                </select>
+                <div id="mSkMeteorInfo" class="text-[11px] font-mono text-zinc-400">週期 --s · 施法佔比 --%</div>
+                <div id="mSkMeteorDps" class="text-xs font-mono text-red-300">DPS: -- → --</div>
+              </div>
+            </div>
+
+            <!-- Party Aura & Twin Reliquary for Mage -->
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+              <div class="rounded-xl bg-yellow-950/20 border border-yellow-500/35 p-2.5 flex items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-yellow-200 cursor-pointer select-none">
+                  <input id="mBuffBlessing" type="checkbox" class="rounded accent-yellow-400" />
+                  <span>力量祝福（隊友）</span>
+                </label>
+                <select id="mBuffBlessingLv" class="px-2 py-1 rounded bg-surface-950 border border-yellow-500/35 text-xs font-mono text-yellow-100">
+                  <option value="5">Lv.5 (×1.90)</option>
+                  <option value="7" selected>Lv.7 (×2.10)</option>
+                </select>
+              </div>
+              <div class="rounded-xl bg-fuchsia-950/20 border border-fuchsia-500/35 p-2.5 flex items-center justify-between gap-2">
+                <label class="inline-flex items-center gap-2 text-xs font-semibold text-fuchsia-200 cursor-pointer select-none">
+                  <input id="mRelicTwin" type="checkbox" class="rounded accent-fuchsia-400" />
+                  <span>雙子聖物匣</span>
+                </label>
+                <span class="text-[10px] font-mono text-fuchsia-200/90">僅火球/冰球 +1 ｜ 投射傷 −30%（不影響九頭蛇）</span>
+              </div>
+            </div>
+          </section>
+
+          <!-- Mage Gear Swap Comparison (with AI Screenshot OCR) -->
+          <section class="rounded-xl bg-surface-900 border border-surface-700/80 p-4 sm:p-5 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <h2 class="text-sm font-semibold text-zinc-100">法師裝備替換對比（舊裝備 vs 新裝備）</h2>
+                <span class="text-xs text-zinc-400">共用「遊俠分頁」已儲存的 Gemini API Key；點選卡片後按 Ctrl+V 即可辨識截圖</span>
+              </div>
+              <button id="mBtnClearGear" type="button" class="px-2.5 py-1 rounded-lg bg-surface-800 hover:bg-rose-500/20 border border-surface-700 text-xs text-zinc-300 hover:text-rose-200 transition">清空法師裝備</button>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+              <!-- Mage Old Gear -->
+              <div id="mOldGearCard" tabindex="0" class="rounded-xl bg-surface-850 border border-surface-700/80 p-3.5 space-y-2.5 focus:outline-none focus:border-sky-500/60 transition">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="mOldGearTitle" class="text-xs font-semibold text-zinc-300 break-words">舊裝備 (Before)</span>
+                  <span class="px-1.5 py-0.5 rounded bg-surface-700 text-[10px] text-zinc-300 shrink-0">Before</span>
+                </div>
+                <div id="mOldImgDrop" class="rounded-lg border border-dashed border-surface-700 hover:border-sky-500/60 bg-surface-950/70 px-2.5 py-2 flex items-center justify-between gap-2 transition cursor-pointer">
+                  <div id="mOldImgStatus" class="text-[11px] text-sky-300 break-words leading-snug">📷 拖曳 / 貼上「法師舊裝備」截圖辨識</div>
+                  <label class="shrink-0 px-2 py-1 rounded bg-sky-600/25 hover:bg-sky-600/40 border border-sky-500/40 text-[10px] font-medium text-sky-200 cursor-pointer">
+                    選圖
+                    <input id="mOldImgInput" type="file" accept="image/*" class="hidden" />
+                  </label>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                  <label class="text-zinc-400 space-y-0.5">攻擊傷害 + <input id="mOldAtk" type="number" step="1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">攻擊傷害 +% <input id="mOldAtkAdd" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">施法速度 +% <input id="mOldCastAdd" type="number" step="1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-purple-300 space-y-0.5">武器施速乘算 +% <input id="mOldCastMult" type="number" step="1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">冷卻縮減 +% <input id="mOldCdr" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">攻擊速度 +% <input id="mOldAs" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">暴擊機率 +% <input id="mOldCr" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">暴擊乘數 +% <input id="mOldCrMult" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">暴擊傷害 +% <input id="mOldCd" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-orange-300 space-y-0.5">火焰傷害 +% <input id="mOldFire" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-sky-300 space-y-0.5">冰冷傷害 +% <input id="mOldCold" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-yellow-300 space-y-0.5">雷電傷害 +% <input id="mOldLight" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">投射物傷害 +% <input id="mOldProj" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">範圍傷害 +% <input id="mOldAoe" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-rose-300 space-y-0.5">召喚物傷害 +% <input id="mOldSummon" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">技能持續時間 +% <input id="mOldDur" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
+                </div>
+                <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-yellow-950/20 border border-yellow-500/35 text-[11px] text-yellow-200 cursor-pointer select-none">
+                  <input id="mOldLtHalfCd" type="checkbox" class="rounded accent-yellow-400" />
+                  <span>獨特效果：冰凍法球 · 閃電術冷卻 ÷2</span>
+                </label>
+                <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-rose-950/20 border border-rose-500/35 text-[11px] text-rose-200 cursor-pointer select-none">
+                  <input id="mOldHydraFast" type="checkbox" class="rounded accent-rose-400" />
+                  <span>獨特效果：烈焰九頭蛇射速 ×3（6球/秒）</span>
+                </label>
+              </div>
+
+              <!-- Mage New Gear -->
+              <div id="mNewGearCard" tabindex="0" class="rounded-xl bg-surface-850 border border-purple-500/40 p-3.5 space-y-2.5 focus:outline-none focus:border-purple-400 transition">
+                <div class="flex items-center justify-between gap-2">
+                  <span id="mNewGearTitle" class="text-xs font-semibold text-purple-200 break-words">新裝備 (After)</span>
+                  <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-[10px] text-purple-200 shrink-0">After</span>
+                </div>
+                <div id="mNewImgDrop" class="rounded-lg border border-dashed border-purple-500/45 hover:border-purple-400 bg-surface-950/70 px-2.5 py-2 flex items-center justify-between gap-2 transition cursor-pointer">
+                  <div id="mNewImgStatus" class="text-[11px] text-purple-200 break-words leading-snug">📷 拖曳 / 貼上「法師新裝備」截圖辨識</div>
+                  <label class="shrink-0 px-2 py-1 rounded bg-purple-600/25 hover:bg-purple-600/40 border border-purple-500/45 text-[10px] font-medium text-purple-200 cursor-pointer">
+                    選圖
+                    <input id="mNewImgInput" type="file" accept="image/*" class="hidden" />
+                  </label>
+                </div>
+                <div class="grid grid-cols-2 gap-2 text-[11px]">
+                  <label class="text-zinc-400 space-y-0.5">攻擊傷害 + <input id="mNewAtk" type="number" step="1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">攻擊傷害 +% <input id="mNewAtkAdd" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">施法速度 +% <input id="mNewCastAdd" type="number" step="1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-purple-300 space-y-0.5">武器施速乘算 +% <input id="mNewCastMult" type="number" step="1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/45 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">冷卻縮減 +% <input id="mNewCdr" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">攻擊速度 +% <input id="mNewAs" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">暴擊機率 +% <input id="mNewCr" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">暴擊乘數 +% <input id="mNewCrMult" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">暴擊傷害 +% <input id="mNewCd" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-orange-300 space-y-0.5">火焰傷害 +% <input id="mNewFire" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-sky-300 space-y-0.5">冰冷傷害 +% <input id="mNewCold" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-yellow-300 space-y-0.5">雷電傷害 +% <input id="mNewLight" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">投射物傷害 +% <input id="mNewProj" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">範圍傷害 +% <input id="mNewAoe" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-rose-300 space-y-0.5">召喚物傷害 +% <input id="mNewSummon" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                  <label class="text-zinc-400 space-y-0.5">技能持續時間 +% <input id="mNewDur" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
+                </div>
+                <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-yellow-950/20 border border-yellow-500/40 text-[11px] text-yellow-200 cursor-pointer select-none">
+                  <input id="mNewLtHalfCd" type="checkbox" class="rounded accent-yellow-400" />
+                  <span>獨特效果：冰凍法球 · 閃電術冷卻 ÷2</span>
+                </label>
+                <label class="flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-rose-950/20 border border-rose-500/40 text-[11px] text-rose-200 cursor-pointer select-none">
+                  <input id="mNewHydraFast" type="checkbox" class="rounded accent-rose-400" />
+                  <span>獨特效果：烈焰九頭蛇射速 ×3（6球/秒）</span>
+                </label>
+              </div>
+            </div>
+          </section>
+        </div>
+
+        <!-- Right Column: Mage Chart + Breakdown Table -->
+        <div class="xl:col-span-5 space-y-5">
+          <!-- Mage Before vs After DPS Chart -->
+          <section class="rounded-xl bg-surface-900 border border-surface-700/80 p-4 sm:p-5 space-y-3">
+            <div>
+              <h2 class="text-sm font-semibold text-zinc-100">法師完整 DPS 換裝對比（換裝前 vs 換裝後）</h2>
+              <p class="text-xs text-zinc-400 mt-0.5">直觀比較有效普攻 DPS、技能總計 DPS 與總計完整 DPS 的變化。</p>
+            </div>
+            <div class="relative h-64">
+              <canvas id="mageDpsChart"></canvas>
+            </div>
+          </section>
+
+          <section class="rounded-xl bg-surface-900 border border-surface-700/80 p-4 sm:p-5 space-y-3">
+            <div class="flex items-center justify-between">
+              <h2 class="text-sm font-semibold text-zinc-100">法師各層乘數拆解（Before → After）</h2>
+              <span class="text-[11px] font-mono text-orange-300">datamined</span>
+            </div>
+            <div class="overflow-x-auto">
+              <table class="w-full text-xs font-mono border-collapse">
+                <thead>
+                  <tr class="border-b border-surface-700 text-zinc-400">
+                    <th class="py-2 text-left font-sans">計算層</th>
+                    <th class="py-2 text-right">原本</th>
+                    <th class="py-2 text-right">換裝後</th>
+                    <th class="py-2 text-right">變化</th>
+                  </tr>
+                </thead>
+                <tbody id="mBreakdownBody" class="divide-y divide-surface-800/80"></tbody>
+              </table>
+            </div>
+            <div class="rounded-lg bg-surface-950 border border-surface-800 p-3 text-[11px] font-mono text-zinc-400 space-y-1">
+              <div>• 普攻 = 攻擊 × 攻速 × 暴擊 × (1+火%) × (1+投射%) × 普攻佔比</div>
+              <div>• 火球 = 攻擊 × 技能% × 暴擊 × 火 × 投射 × 範圍 ÷ (6×(1−CDR) + 1.00/CS + 0.45)</div>
+              <div>• 冰球 = 攻擊 × 技能% × 暴擊 × 冰 × 投射 × 範圍 ÷ (8×(1−CDR) + 1.00/CS + 0.25)</div>
+              <div>• 閃電 = 攻擊 × 技能% × 暴擊 × 雷 × 範圍 ÷ (15×(1−CDR) + 1.50/CS + 0.40)</div>
+              <div>• 九頭蛇 = 覆蓋率 × (2或6球/秒) × 攻擊 × (1+技能%) × 暴擊 × 火 × 投射 × 召喚</div>
+              <div>• 暴風雪 = 攻擊 × 技能% × (停留秒數÷0.6) × 暴擊 × 冰 × 範圍 ÷ (22×(1−CDR) + 0.50/CS + 0.40)</div>
+              <div>• 隕石 = 攻擊 × 技能% × 暴擊 × 火 × 範圍 ÷ (18×(1−CDR) + 0.50/CS + 0.40)</div>
+            </div>
+          </section>
+        </div>
+      </div>
+    </div>
   </main>
 
   <script>
@@ -1435,21 +2033,36 @@
       return out;
     }
 
-    function encodePanelStatsCode() {
+    function encodeStatsObjToCode(s) {
       const arr = [0x03]; // version 3: Base64url + Varint (10 fields incl. atkBucketBase)
-      writeVarint(arr, num('atkTotal'));
-      writeVarint(arr, num('asTotal') * 100);
-      writeVarint(arr, num('crTotal') * 10);
-      writeVarint(arr, num('cdTotal') * 10);
-      writeVarint(arr, num('physPct') * 10);
-      writeVarint(arr, num('projPct') * 10);
-      writeVarint(arr, num('cdrPct') * 10);
-      writeVarint(arr, num('projCount') * 10);
-      writeVarint(arr, num('crBase') * 10);
-      writeVarint(arr, num('atkBucketBase') * 10);
+      writeVarint(arr, s.atkTotal);
+      writeVarint(arr, s.asTotal * 100);
+      writeVarint(arr, s.crTotal * 10);
+      writeVarint(arr, s.cdTotal * 10);
+      writeVarint(arr, s.physPct * 10);
+      writeVarint(arr, s.projPct * 10);
+      writeVarint(arr, s.cdrPct * 10);
+      writeVarint(arr, s.projCount * 10);
+      writeVarint(arr, s.crBase * 10);
+      writeVarint(arr, (s.atkBucketBase !== undefined ? s.atkBucketBase : 70) * 10);
       const chk = computeHexChecksum(arr, arr.length);
       arr.push(chk);
       return bytesToBase64Url(new Uint8Array(arr));
+    }
+
+    function encodePanelStatsCode() {
+      return encodeStatsObjToCode({
+        atkTotal: num('atkTotal'),
+        asTotal: num('asTotal'),
+        crTotal: num('crTotal'),
+        cdTotal: num('cdTotal'),
+        physPct: num('physPct'),
+        projPct: num('projPct'),
+        cdrPct: num('cdrPct'),
+        projCount: num('projCount'),
+        crBase: num('crBase'),
+        atkBucketBase: num('atkBucketBase'),
+      });
     }
 
     function decodeLegacyHexCode(cleanHex) {
@@ -2222,7 +2835,11 @@
           const file = it.getAsFile();
           if (file) {
             e.preventDefault();
-            parseGearImageWithGemini(file, activePasteTarget);
+            if ($('viewMage') && !$('viewMage').classList.contains('hidden')) {
+              parseMageGearImageWithGemini(file, activeMagePasteTarget);
+            } else {
+              parseGearImageWithGemini(file, activePasteTarget);
+            }
           }
           break;
         }
@@ -2515,6 +3132,1260 @@
         fetch('/.netlify/functions/log-visit', { method: 'POST', keepalive: true }).catch(() => {});
       }
     } catch (e) {}
+
+    // =========================================================================
+    // Multi-Player DPS Comparison Tab (>= 2 players, manual or short code)
+    // =========================================================================
+    let cmpDpsChart = null;
+    let cmpNextId = 3;
+    const DEFAULT_SAMPLE_CODE = 'A_pf3AayBeQt1Fe4FzkAUpkjfw';
+
+    function makePlayerFromDefaults(id, name, override = {}) {
+      return {
+        id,
+        name,
+        codeInput: override.codeInput || '',
+        atkTotal: override.atkTotal !== undefined ? override.atkTotal : DEFAULTS.atkTotal,
+        asTotal: override.asTotal !== undefined ? override.asTotal : DEFAULTS.asTotal,
+        crTotal: override.crTotal !== undefined ? override.crTotal : DEFAULTS.crTotal,
+        cdTotal: override.cdTotal !== undefined ? override.cdTotal : DEFAULTS.cdTotal,
+        physPct: override.physPct !== undefined ? override.physPct : DEFAULTS.physPct,
+        projPct: override.projPct !== undefined ? override.projPct : DEFAULTS.projPct,
+        cdrPct: override.cdrPct !== undefined ? override.cdrPct : DEFAULTS.cdrPct,
+        projCount: override.projCount !== undefined ? override.projCount : DEFAULTS.projCount,
+        crBase: override.crBase !== undefined ? override.crBase : DEFAULTS.crBase,
+        atkBucketBase: override.atkBucketBase !== undefined ? override.atkBucketBase : DEFAULTS.atkBucketBase,
+        buffBlessing: Boolean(override.buffBlessing),
+        buffBlessingLv: override.buffBlessingLv === '5' ? '5' : '7',
+        relicTwin: Boolean(override.relicTwin),
+        enableSkills: Boolean(override.enableSkills),
+        skillLv: override.skillLv === '5' ? '5' : '7',
+        skRapid: override.skRapid !== undefined ? Boolean(override.skRapid) : true,
+        skPierce: Boolean(override.skPierce),
+        skSkewer: override.skSkewer !== undefined ? Boolean(override.skSkewer) : true,
+      };
+    }
+
+    function createInitialComparePlayers() {
+      const dec = decodePanelStatsCode(DEFAULT_SAMPLE_CODE);
+      const p1 = dec.ok
+        ? makePlayerFromDefaults(1, '角色 1', { ...dec.stats, codeInput: DEFAULT_SAMPLE_CODE })
+        : makePlayerFromDefaults(1, '角色 1');
+      const p2 = makePlayerFromDefaults(2, '角色 2', { codeInput: '' });
+      cmpNextId = 3;
+      return [p1, p2];
+    }
+
+    let comparePlayers = createInitialComparePlayers();
+
+    function computePlayerMetrics(p) {
+      let finalAtk = Math.max(0, Number(p.atkTotal) || 0);
+      const finalAs = Math.max(0, Number(p.asTotal) || 0);
+      const finalCrPct = Math.min(100, Math.max(0, Number(p.crTotal) || 0));
+      const finalCdPct = Math.max(100, Number(p.cdTotal) || 100);
+      const physPct = Number(p.physPct) || 0;
+      const projPct = Number(p.projPct) || 0;
+      const rawProjCount = Number(p.projCount) || 0;
+      const projCount = rawProjCount > 0 ? rawProjCount : 1;
+
+      if (p.buffBlessing) {
+        finalAtk *= p.buffBlessingLv === '5' ? 1.90 : 2.10;
+      }
+
+      const finalCr = finalCrPct / 100;
+      const finalCd = finalCdPct / 100;
+      const critMult = 1 + finalCr * (finalCd - 1);
+      const physMult = Math.max(0, 1 + physPct / 100);
+      const projMult = Math.max(0, 1 + projPct / 100);
+      const hasTwinRelic = Boolean(p.relicTwin);
+      const skillProjMult = hasTwinRelic ? Math.max(0, 1 + (projPct - 30) / 100) : projMult;
+
+      const hitNonCrit = finalAtk * physMult * projMult;
+      const hitCrit = hitNonCrit * finalCd;
+      const basicFullDps = finalAtk * finalAs * critMult * physMult * projMult * projCount;
+
+      let skillDps = 0;
+      if (p.enableSkills && finalAs > 0 && finalAtk > 0) {
+        const skillAvgHit = finalAtk * critMult * physMult * skillProjMult;
+        const extraProj = hasTwinRelic ? 1 : 0;
+        const isLv5 = p.skillLv === '5';
+        if (p.skRapid) {
+          const pct = isLv5 ? 1.80 : 2.04;
+          skillDps += (finalAs / 5) * (3 + extraProj) * pct * skillAvgHit;
+        }
+        if (p.skPierce) {
+          const pct = isLv5 ? 3.08 : 3.40;
+          skillDps += (finalAs / 13) * (1 + extraProj) * pct * skillAvgHit;
+        }
+        if (p.skSkewer) {
+          const pct = isLv5 ? 2.20 : 2.80;
+          const skewerProj = 1 + extraProj;
+          skillDps += (finalAs / 8) * skewerProj * (1 + 2 * pct) * skillAvgHit;
+          const bleedUptime = Math.min(1, (7 * finalAs * skewerProj) / 40);
+          skillDps += bleedUptime * 1.5 * (finalAtk + 200) * physMult;
+        }
+      }
+
+      const totalDps = basicFullDps + skillDps;
+      return { finalAtk, finalAs, finalCrPct, finalCdPct, hitNonCrit, hitCrit, basicFullDps, skillDps, totalDps };
+    }
+
+    function escapeHtmlStr(str) {
+      return String(str || '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    }
+
+    function updateCompareResultsOnly() {
+      const scored = comparePlayers.map((p) => ({ p, m: computePlayerMetrics(p) }));
+      const ranked = [...scored].sort((a, b) => b.m.totalDps - a.m.totalDps);
+      const topDps = ranked[0]?.m.totalDps || 0;
+
+      if ($('cmpPlayerCountBadge')) {
+        $('cmpPlayerCountBadge').textContent = `${comparePlayers.length} 人對比`;
+      }
+
+      const bodyEl = $('cmpRankBody');
+      if (bodyEl) {
+        bodyEl.innerHTML = ranked.map(({ p, m }, idx) => {
+          const isTop = idx === 0;
+          const diffPct = topDps > 0 ? ((m.totalDps / topDps - 1) * 100) : 0;
+          const diffText = isTop ? '基準 (第 1)' : `${diffPct.toFixed(2)}%`;
+          const diffCls = isTop ? 'text-amber-300 font-semibold' : 'text-rose-400';
+          const rowCls = isTop ? 'bg-amber-500/5' : '';
+          return `<tr class="${rowCls}">
+            <td class="py-2 pr-2 font-sans text-zinc-100 whitespace-nowrap">${isTop ? '👑 ' : ''}${idx + 1}. ${escapeHtmlStr(p.name)}</td>
+            <td class="py-2 px-2 text-right text-zinc-200">${fmtNum(m.finalAtk, 0)}</td>
+            <td class="py-2 px-2 text-right text-zinc-300">${m.finalAs.toFixed(2)}</td>
+            <td class="py-2 px-2 text-right text-zinc-300">${fmtNum(m.hitNonCrit, 0)}</td>
+            <td class="py-2 px-2 text-right text-amber-300">${fmtNum(m.hitCrit, 0)}</td>
+            <td class="py-2 px-2 text-right font-bold text-emerald-300">${fmtNum(m.totalDps, 0)}</td>
+            <td class="py-2 pl-2 text-right ${diffCls}">${diffText}</td>
+          </tr>`;
+        }).join('');
+      }
+
+      // Update per-card live mini summaries
+      scored.forEach(({ p, m }) => {
+        const rankIdx = ranked.findIndex((r) => r.p.id === p.id);
+        const diffPct = topDps > 0 ? ((m.totalDps / topDps - 1) * 100) : 0;
+        const badge = $(`cmpCardBadge_${p.id}`);
+        if (badge) {
+          badge.textContent = rankIdx === 0 ? '👑 第 1 名' : `第 ${rankIdx + 1} 名 (${diffPct.toFixed(1)}%)`;
+          badge.className = rankIdx === 0
+            ? 'px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 text-[10px] font-semibold'
+            : 'px-2 py-0.5 rounded bg-surface-800 text-zinc-300 text-[10px] font-mono';
+        }
+        const sumEl = $(`cmpCardSum_${p.id}`);
+        if (sumEl) {
+          sumEl.innerHTML = `
+            <div><span class="text-zinc-500">白字</span> <span class="text-zinc-200">${fmtNum(m.hitNonCrit, 0)}</span></div>
+            <div><span class="text-zinc-500">黃字</span> <span class="text-amber-300">${fmtNum(m.hitCrit, 0)}</span></div>
+            <div><span class="text-zinc-500">總計 DPS</span> <span class="text-emerald-300 font-bold">${fmtNum(m.totalDps, 0)}</span></div>
+          `;
+        }
+      });
+
+      // Render Chart.js comparison bar chart
+      const canvas = $('cmpDpsChart');
+      if (canvas && typeof Chart !== 'undefined') {
+        const labels = ranked.map((r) => r.p.name);
+        const dpsData = ranked.map((r) => Math.round(r.m.totalDps));
+        const critData = ranked.map((r) => Math.round(r.m.hitCrit));
+        if (cmpDpsChart) cmpDpsChart.destroy();
+        cmpDpsChart = new Chart(canvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels,
+            datasets: [
+              {
+                label: '總計 DPS',
+                data: dpsData,
+                backgroundColor: 'rgba(16, 185, 129, 0.72)',
+                borderColor: 'rgba(52, 211, 153, 1)',
+                borderWidth: 1,
+                borderRadius: 6,
+              },
+              {
+                label: '單發黃字（暴擊）',
+                data: critData,
+                backgroundColor: 'rgba(245, 158, 11, 0.65)',
+                borderColor: 'rgba(251, 191, 36, 1)',
+                borderWidth: 1,
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#d4d4d8', font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.raw || 0).toLocaleString('en-US')}`,
+                },
+              },
+            },
+            scales: {
+              x: { ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { color: 'rgba(63,63,70,0.3)' } },
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  color: '#a1a1aa',
+                  font: { size: 10 },
+                  callback: (v) => v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : v,
+                },
+                grid: { color: 'rgba(63,63,70,0.3)' },
+              },
+            },
+          },
+        });
+      }
+    }
+
+    function renderCompareCards() {
+      const grid = $('comparePlayersGrid');
+      if (!grid) return;
+      const canDelete = comparePlayers.length > 2;
+      const fields = [
+        ['atkTotal', '白字攻擊', '10'],
+        ['asTotal', '攻擊速度', '0.01'],
+        ['crTotal', '面板暴率 (%)', '0.1'],
+        ['cdTotal', '暴擊傷害 (%)', '1'],
+        ['physPct', '物理傷害 (%)', '1'],
+        ['projPct', '投射物傷害 (%)', '1'],
+        ['cdrPct', '冷卻縮減 (%)', '0.1'],
+        ['projCount', '投射/連擊倍率', '0.1'],
+        ['crBase', '基礎暴率 (%)', '0.1'],
+        ['atkBucketBase', '總攻擊加成 (%)', '0.5'],
+      ];
+
+      grid.innerHTML = comparePlayers.map((p) => `
+        <div class="rounded-xl bg-surface-900 border border-surface-700/80 p-4 space-y-3" data-cmp-card="${p.id}">
+          <div class="flex items-center justify-between gap-2">
+            <input type="text" data-cmp-name="${p.id}" value="${escapeHtmlStr(p.name)}" class="bg-surface-950 border border-surface-700 focus:border-indigo-400 rounded-lg px-2.5 py-1 text-sm font-semibold text-zinc-100 w-40 max-w-[55%] focus:outline-none" />
+            <div class="flex items-center gap-1.5 shrink-0">
+              <span id="cmpCardBadge_${p.id}" class="px-2 py-0.5 rounded bg-surface-800 text-zinc-300 text-[10px] font-mono">--</span>
+              ${canDelete ? `<button type="button" data-cmp-del="${p.id}" class="px-2 py-0.5 rounded bg-surface-800 hover:bg-rose-500/20 border border-surface-700 hover:border-rose-500/40 text-[10px] text-zinc-300 hover:text-rose-200 transition">刪除</button>` : ''}
+            </div>
+          </div>
+
+          <div class="flex flex-wrap sm:flex-nowrap items-center gap-1.5">
+            <input type="text" data-cmp-code="${p.id}" value="${escapeHtmlStr(p.codeInput)}" placeholder="貼上短碼 / 網址 / 50碼Hex..." class="flex-1 min-w-[140px] px-2.5 py-1.5 rounded-lg bg-surface-950 border border-surface-700 focus:border-indigo-400 font-mono text-[11px] text-indigo-100 placeholder:text-zinc-500 focus:outline-none" />
+            <button type="button" data-cmp-apply="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-[11px] font-medium text-white shrink-0 transition">套用短碼</button>
+            <button type="button" data-cmp-copy="${p.id}" class="px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-surface-700 border border-surface-700 text-[11px] font-medium text-zinc-200 shrink-0 transition">複製短碼</button>
+          </div>
+
+          <div class="grid grid-cols-2 sm:grid-cols-5 gap-2 text-[11px]">
+            ${fields.map(([key, label, step]) => `
+              <label class="text-zinc-400 space-y-0.5">
+                <span class="block truncate">${label}</span>
+                <input type="number" step="${step}" data-cmp-id="${p.id}" data-cmp-field="${key}" value="${p[key]}" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 focus:border-emerald-500 font-mono text-zinc-100 text-xs focus:outline-none" />
+              </label>
+            `).join('')}
+          </div>
+
+          <div class="flex flex-wrap items-center gap-1.5 pt-2 border-t border-surface-800 text-[11px]">
+            <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-yellow-950/30 border border-yellow-500/35 text-yellow-200 cursor-pointer select-none">
+              <input type="checkbox" data-cmp-chk="${p.id}" data-cmp-prop="buffBlessing" ${p.buffBlessing ? 'checked' : ''} class="rounded accent-yellow-400" />
+              <span>力量祝福</span>
+            </label>
+            <select data-cmp-sel="${p.id}" data-cmp-prop="buffBlessingLv" class="px-1.5 py-0.5 rounded bg-surface-950 border border-yellow-500/35 font-mono text-[10px] text-yellow-100">
+              <option value="5" ${p.buffBlessingLv === '5' ? 'selected' : ''}>Lv.5</option>
+              <option value="7" ${p.buffBlessingLv === '7' ? 'selected' : ''}>Lv.7</option>
+            </select>
+            <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-fuchsia-950/30 border border-fuchsia-500/35 text-fuchsia-200 cursor-pointer select-none">
+              <input type="checkbox" data-cmp-chk="${p.id}" data-cmp-prop="relicTwin" ${p.relicTwin ? 'checked' : ''} class="rounded accent-fuchsia-400" />
+              <span>雙子聖物匣</span>
+            </label>
+            <label class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-amber-950/30 border border-amber-500/35 text-amber-200 cursor-pointer select-none">
+              <input type="checkbox" data-cmp-chk="${p.id}" data-cmp-prop="enableSkills" ${p.enableSkills ? 'checked' : ''} class="rounded accent-amber-400" />
+              <span>含技能</span>
+            </label>
+            ${p.enableSkills ? `
+            <select data-cmp-sel="${p.id}" data-cmp-prop="skillLv" class="px-1.5 py-0.5 rounded bg-surface-950 border border-amber-500/35 font-mono text-[10px] text-amber-100">
+              <option value="5" ${p.skillLv === '5' ? 'selected' : ''}>Lv.5</option>
+              <option value="7" ${p.skillLv === '7' ? 'selected' : ''}>Lv.7</option>
+            </select>
+            <label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface-950 border border-surface-700 text-zinc-200 cursor-pointer select-none">
+              <input type="checkbox" data-cmp-chk="${p.id}" data-cmp-prop="skRapid" ${p.skRapid ? 'checked' : ''} class="rounded accent-amber-400" />
+              <span>快射</span>
+            </label>
+            <label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface-950 border border-surface-700 text-zinc-200 cursor-pointer select-none">
+              <input type="checkbox" data-cmp-chk="${p.id}" data-cmp-prop="skPierce" ${p.skPierce ? 'checked' : ''} class="rounded accent-amber-400" />
+              <span>穿透</span>
+            </label>
+            <label class="inline-flex items-center gap-1 px-1.5 py-0.5 rounded bg-surface-950 border border-surface-700 text-zinc-200 cursor-pointer select-none">
+              <input type="checkbox" data-cmp-chk="${p.id}" data-cmp-prop="skSkewer" ${p.skSkewer ? 'checked' : ''} class="rounded accent-amber-400" />
+              <span>穿刺</span>
+            </label>` : ''}
+          </div>
+          <div id="cmpCardSum_${p.id}" class="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-surface-800 text-xs font-mono"></div>
+        </div>
+      `).join('');
+
+      grid.querySelectorAll('input[data-cmp-name]').forEach((el) => {
+        el.addEventListener('input', () => {
+          const p = comparePlayers.find((x) => x.id === Number(el.dataset.cmpName));
+          if (p) { p.name = el.value || '未命名'; updateCompareResultsOnly(); }
+        });
+      });
+
+      grid.querySelectorAll('input[data-cmp-field]').forEach((el) => {
+        el.addEventListener('input', () => {
+          const p = comparePlayers.find((x) => x.id === Number(el.dataset.cmpId));
+          if (p) {
+            const v = parseFloat(el.value);
+            p[el.dataset.cmpField] = Number.isFinite(v) ? v : 0;
+            updateCompareResultsOnly();
+          }
+        });
+      });
+
+      grid.querySelectorAll('input[data-cmp-code]').forEach((el) => {
+        el.addEventListener('input', () => {
+          const p = comparePlayers.find((x) => x.id === Number(el.dataset.cmpCode));
+          if (p) p.codeInput = el.value;
+        });
+        el.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            const btn = grid.querySelector(`button[data-cmp-apply="${el.dataset.cmpCode}"]`);
+            if (btn) btn.click();
+          }
+        });
+      });
+
+      grid.querySelectorAll('button[data-cmp-apply]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.cmpApply);
+          const p = comparePlayers.find((x) => x.id === id);
+          const inputEl = grid.querySelector(`input[data-cmp-code="${id}"]`);
+          if (!p || !inputEl) return;
+          const res = decodePanelStatsCode(inputEl.value);
+          if (!res.ok) {
+            showToast(res.error);
+            return;
+          }
+          Object.assign(p, res.stats);
+          p.codeInput = res.code;
+          renderCompareCards();
+          showToast(`已套用短碼到「${p.name}」`);
+        });
+      });
+
+      grid.querySelectorAll('button[data-cmp-copy]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const id = Number(btn.dataset.cmpCopy);
+          const p = comparePlayers.find((x) => x.id === id);
+          if (!p) return;
+          const code = encodeStatsObjToCode(p);
+          p.codeInput = code;
+          const inputEl = grid.querySelector(`input[data-cmp-code="${id}"]`);
+          if (inputEl) inputEl.value = code;
+          copyTextWithFallback(code, `已複製「${p.name}」的短碼`);
+        });
+      });
+
+      grid.querySelectorAll('input[data-cmp-chk]').forEach((el) => {
+        el.addEventListener('change', () => {
+          const p = comparePlayers.find((x) => x.id === Number(el.dataset.cmpChk));
+          if (!p) return;
+          const prop = el.dataset.cmpProp;
+          p[prop] = el.checked;
+          if (prop === 'enableSkills') {
+            renderCompareCards();
+          } else {
+            updateCompareResultsOnly();
+          }
+        });
+      });
+
+      grid.querySelectorAll('select[data-cmp-sel]').forEach((el) => {
+        el.addEventListener('change', () => {
+          const p = comparePlayers.find((x) => x.id === Number(el.dataset.cmpSel));
+          if (!p) return;
+          p[el.dataset.cmpProp] = el.value;
+          updateCompareResultsOnly();
+        });
+      });
+
+      grid.querySelectorAll('button[data-cmp-del]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          if (comparePlayers.length <= 2) return;
+          const id = Number(btn.dataset.cmpDel);
+          comparePlayers = comparePlayers.filter((x) => x.id !== id);
+          renderCompareCards();
+        });
+      });
+
+      updateCompareResultsOnly();
+    }
+
+    function switchMainTab(mode) {
+      const isSingle = mode === 'single';
+      const isMage = mode === 'mage';
+      const isMulti = mode === 'multi';
+      $('viewSingle').classList.toggle('hidden', !isSingle);
+      if ($('viewMage')) $('viewMage').classList.toggle('hidden', !isMage);
+      $('viewMulti').classList.toggle('hidden', !isMulti);
+      const idleCls = 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold text-zinc-300 hover:bg-surface-800 transition';
+      $('tabBtnSingle').className = isSingle ? 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-emerald-600 text-white transition shadow-sm' : idleCls;
+      if ($('tabBtnMage')) $('tabBtnMage').className = isMage ? 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-orange-600 text-white transition shadow-sm' : idleCls;
+      $('tabBtnMulti').className = isMulti ? 'px-4 py-2 rounded-lg text-xs sm:text-sm font-semibold bg-indigo-600 text-white transition shadow-sm' : idleCls;
+      if (isMulti) {
+        renderCompareCards();
+      } else if (isMage) {
+        updateMage();
+      } else if (dpsChart) {
+        dpsChart.resize();
+      }
+    }
+
+    if ($('tabBtnSingle')) $('tabBtnSingle').addEventListener('click', () => switchMainTab('single'));
+    if ($('tabBtnMage')) $('tabBtnMage').addEventListener('click', () => switchMainTab('mage'));
+    if ($('tabBtnMulti')) $('tabBtnMulti').addEventListener('click', () => switchMainTab('multi'));
+    if ($('btnAddComparePlayer')) {
+      $('btnAddComparePlayer').addEventListener('click', () => {
+        const id = cmpNextId++;
+        comparePlayers.push(makePlayerFromDefaults(id, `角色 ${id}`));
+        renderCompareCards();
+      });
+    }
+    if ($('btnImportCurrentToCompare')) {
+      $('btnImportCurrentToCompare').addEventListener('click', () => {
+        const id = cmpNextId++;
+        const curCode = encodePanelStatsCode();
+        comparePlayers.push(makePlayerFromDefaults(id, `單人分頁匯入 #${id}`, {
+          codeInput: curCode,
+          atkTotal: num('atkTotal'),
+          asTotal: num('asTotal'),
+          crTotal: num('crTotal'),
+          cdTotal: num('cdTotal'),
+          physPct: num('physPct'),
+          projPct: num('projPct'),
+          cdrPct: num('cdrPct'),
+          projCount: num('projCount'),
+          crBase: num('crBase'),
+          atkBucketBase: num('atkBucketBase'),
+        }));
+        renderCompareCards();
+        showToast('已匯入目前單人分頁數值');
+      });
+    }
+    if ($('btnResetCompare')) {
+      $('btnResetCompare').addEventListener('click', () => {
+        comparePlayers = createInitialComparePlayers();
+        renderCompareCards();
+        showToast('已重置多人對比範例');
+      });
+    }
+
+
+    // =========================================================================
+    // Mage Simulator Engine (Phase 2: 4 Skills + Short Code v0x10 + AI OCR)
+    // =========================================================================
+    let activeMagePasteTarget = 'mNew';
+    let mageDpsChart = null;
+    let mageStageKey = 'p320';
+    const MAGE_STAGES = {
+      p320: { label: '瘟疫 P3-20', avgHp: 17615931, maxHp: 40952376, maxName: '木頭人' },
+      s39:  { label: '3-9 深淵之核', avgHp: 31174, maxHp: 36411, maxName: '燃燒的地獄祭司' },
+    };
+
+    const MAGE_DEFAULTS = {
+      mAtkTotal: 10000, mAsTotal: 1.50, mCastSpeed: 1.00, mCdrPct: 25,
+      mCrTotal: 50, mCdTotal: 300, mFirePct: 300, mColdPct: 100, mLightPct: 100,
+      mProjPct: 150, mAoePct: 150, mSummonPct: 0, mDurPct: 0, mCrBase: 8.0, mAtkBucketBase: 70,
+      mSkBlizzardSec: 6,
+      mOldAtk: 0, mOldAtkAdd: 0, mOldCastAdd: 0, mOldCastMult: 0, mOldCdr: 0, mOldAs: 0, mOldCr: 0, mOldCrMult: 0, mOldCd: 0, mOldFire: 0, mOldCold: 0, mOldLight: 0, mOldProj: 0, mOldAoe: 0, mOldSummon: 0, mOldDur: 0,
+      mNewAtk: 0, mNewAtkAdd: 0, mNewCastAdd: 0, mNewCastMult: 0, mNewCdr: 0, mNewAs: 0, mNewCr: 0, mNewCrMult: 0, mNewCd: 0, mNewFire: 0, mNewCold: 0, mNewLight: 0, mNewProj: 0, mNewAoe: 0, mNewSummon: 0, mNewDur: 0,
+    };
+
+    const FIREBALL_PCT  = [0, 2.70, 2.95, 3.20, 3.45, 3.70, 3.95, 4.20, 4.45, 4.70, 4.95];
+    const ICEORB_PCT    = [0, 1.50, 1.62, 1.74, 1.86, 1.98, 2.10, 2.22, 2.34, 2.46, 2.58];
+    const LIGHTNING_PCT = [0, 2.55, 2.82, 3.09, 3.36, 3.63, 3.90, 4.17, 4.44, 4.71, 4.98];
+    // Hydra displays 230%..365%, actual damage = ATK * (1 + skill%) -> 330%..465%
+    const HYDRA_PCT     = [0, 2.30, 2.45, 2.60, 2.75, 2.90, 3.05, 3.20, 3.35, 3.50, 3.65];
+    const BLIZZARD_PCT  = [0, 0.50, 0.66, 0.82, 0.98, 1.14, 1.30, 1.46, 1.62, 1.78, 1.94];
+    const METEOR_PCT    = [0, 5.50, 5.95, 6.40, 6.85, 7.30, 7.75, 8.20, 8.65, 9.10, 9.55];
+
+    function readMageGear(prefix) {
+      return {
+        atk: num(prefix + 'Atk'),
+        atkAdd: num(prefix + 'AtkAdd'),
+        castAdd: num(prefix + 'CastAdd'),
+        castMult: num(prefix + 'CastMult'),
+        cdr: num(prefix + 'Cdr'),
+        as: num(prefix + 'As'),
+        cr: num(prefix + 'Cr'),
+        crMult: num(prefix + 'CrMult'),
+        cd: num(prefix + 'Cd'),
+        fire: num(prefix + 'Fire'),
+        cold: num(prefix + 'Cold'),
+        light: num(prefix + 'Light'),
+        proj: num(prefix + 'Proj'),
+        aoe: num(prefix + 'Aoe'),
+        summon: num(prefix + 'Summon'),
+        dur: num(prefix + 'Dur'),
+        ltHalfCd: Boolean($(prefix + 'LtHalfCd') && $(prefix + 'LtHalfCd').checked),
+        hydraFast: Boolean($(prefix + 'HydraFast') && $(prefix + 'HydraFast').checked),
+      };
+    }
+
+    function computeMageState(newGear, oldGear) {
+      let finalAtk = Math.max(0, num('mAtkTotal'));
+      let finalAs = Math.max(0, num('mAsTotal'));
+      let castSpeed = Math.max(0.1, num('mCastSpeed') || 1.0);
+      let cdrPct = num('mCdrPct');
+      const panelCrInput = Math.max(0, num('mCrTotal'));
+      const rawBaseCr = Math.max(0, num('mCrBase'));
+      let curBaseCr = rawBaseCr > 0 ? rawBaseCr : panelCrInput;
+      let curCritCoeffPct = (rawBaseCr > 0 && panelCrInput > 0) ? ((panelCrInput / rawBaseCr) - 1) * 100 : 0;
+      let finalCdPct = Math.max(100, num('mCdTotal'));
+      let firePct = num('mFirePct');
+      let coldPct = num('mColdPct');
+      let lightPct = num('mLightPct');
+      let projPct = num('mProjPct');
+      let aoePct = num('mAoePct');
+      let summonPct = num('mSummonPct');
+      let durPct = num('mDurPct');
+
+      const rawAtkBucket = Math.max(0, num('mAtkBucketBase'));
+      const oldAtkAdd = oldGear ? oldGear.atkAdd : 0;
+      let atkBucket = rawAtkBucket >= oldAtkAdd ? rawAtkBucket : (rawAtkBucket + oldAtkAdd);
+      let impliedFlatAtk = finalAtk / (1 + atkBucket / 100);
+
+      const oldWepCastMult = oldGear ? (1 + oldGear.castMult / 100) : 1;
+      let castAddBucket = Math.max(0, (castSpeed / Math.max(0.1, oldWepCastMult) - 1) * 100);
+
+      const applyGear = (g, sign) => {
+        if (g.atk) impliedFlatAtk = Math.max(0, impliedFlatAtk + sign * g.atk);
+        if (g.atkAdd) atkBucket = Math.max(0, atkBucket + sign * g.atkAdd);
+        finalAtk = Math.max(0, impliedFlatAtk * (1 + atkBucket / 100));
+
+        if (g.as) finalAs = Math.max(0, finalAs + sign * (g.as / 100));
+        if (g.castAdd) castAddBucket = Math.max(0, castAddBucket + sign * g.castAdd);
+        if (g.cr) curBaseCr = Math.max(0, curBaseCr + sign * g.cr);
+        if (g.crMult) curCritCoeffPct = Math.max(-100, curCritCoeffPct + sign * g.crMult);
+        finalCdPct += sign * g.cd;
+        firePct += sign * g.fire;
+        coldPct += sign * g.cold;
+        lightPct += sign * g.light;
+        projPct += sign * g.proj;
+        aoePct += sign * g.aoe;
+        summonPct += sign * g.summon;
+        durPct += sign * g.dur;
+        cdrPct += sign * g.cdr;
+      };
+
+      if (oldGear) applyGear(oldGear, -1);
+      if (newGear) applyGear(newGear, 1);
+
+      const newWepCastMult = newGear ? (1 + newGear.castMult / 100) : oldWepCastMult;
+      castSpeed = Math.max(0.1, (1 + castAddBucket / 100) * Math.max(0.1, newWepCastMult));
+
+      if ($('mBuffBlessing') && $('mBuffBlessing').checked) {
+        finalAtk *= $('mBuffBlessingLv').value === '5' ? 1.90 : 2.10;
+      }
+
+      const finalCrPct = Math.min(100, Math.max(0, curBaseCr * (1 + curCritCoeffPct / 100)));
+      finalCdPct = Math.max(100, finalCdPct);
+      const finalCr = finalCrPct / 100;
+      const finalCd = finalCdPct / 100;
+      const critMult = 1 + finalCr * (finalCd - 1);
+
+      const fireMult = Math.max(0, 1 + firePct / 100);
+      const coldMult = Math.max(0, 1 + coldPct / 100);
+      const lightMult = Math.max(0, 1 + lightPct / 100);
+      const projMult = Math.max(0, 1 + projPct / 100);
+      const aoeMult = Math.max(0, 1 + aoePct / 100);
+      const summonMult = Math.max(0, 1 + summonPct / 100);
+      const durMult = Math.max(0.1, 1 + durPct / 100);
+      const cappedCdr = Math.min(75, Math.max(0, cdrPct));
+
+      const hasTwin = Boolean($('mRelicTwin') && $('mRelicTwin').checked);
+      const skillProjMult = hasTwin ? Math.max(0, 1 + (projPct - 30) / 100) : projMult;
+      const skillProjCount = hasTwin ? 2 : 1;
+
+      // 1. Fireball: CD 6s, 1.00/CS + 0.45s, Fire * Proj * AOE
+      const fbOn = Boolean($('mSkFireball') && $('mSkFireball').checked);
+      const fbLv = Number($('mSkFireballLv')?.value || 5);
+      const fbCastTime = 1.00 / castSpeed + 0.45;
+      const fbCycle = 6.0 * (1 - cappedCdr / 100) + fbCastTime;
+      const fbHitNonCrit = finalAtk * (FIREBALL_PCT[fbLv] || 3.70) * fireMult * skillProjMult * aoeMult;
+      const fbHitCrit = fbHitNonCrit * finalCd;
+      const fbDps = fbOn ? (fbHitNonCrit * critMult * skillProjCount / fbCycle) : 0;
+      const fbCastShare = fbOn ? (fbCastTime / fbCycle) : 0;
+
+      // 2. Ice Orb: CD 8s, 1.00/CS + 0.25s, Cold * Proj * AOE (treated as 1 hit)
+      const ioOn = Boolean($('mSkIceOrb') && $('mSkIceOrb').checked);
+      const ioLv = Number($('mSkIceOrbLv')?.value || 5);
+      const ioCastTime = 1.00 / castSpeed + 0.25;
+      const ioCycle = 8.0 * (1 - cappedCdr / 100) + ioCastTime;
+      const ioTickNonCrit = finalAtk * (ICEORB_PCT[ioLv] || 1.98) * coldMult * skillProjMult * aoeMult;
+      const ioTickCrit = ioTickNonCrit * finalCd;
+      const ioDps = ioOn ? (ioTickNonCrit * critMult * skillProjCount / ioCycle) : 0;
+      const ioCastShare = ioOn ? (ioCastTime / ioCycle) : 0;
+
+      // 3. Lightning: CD 15s, 1.50/CS + 0.40s, Lightning * AOE (NOT Projectile)
+      // Unique effect (e.g., Frozen Orb): Lightning cooldown / 2
+      const ltOn = Boolean($('mSkLightning') && $('mSkLightning').checked);
+      const ltLv = Number($('mSkLightningLv')?.value || 5);
+      const baseHasLtHalf = Boolean($('mSkLightningHalfCd')?.checked) || Boolean($('mOldLtHalfCd')?.checked);
+      let hasLtHalfCd = baseHasLtHalf;
+      if (newGear || oldGear) {
+        if (newGear && newGear.ltHalfCd) {
+          hasLtHalfCd = true;
+        } else if (oldGear && oldGear.ltHalfCd && !(newGear && newGear.ltHalfCd)) {
+          hasLtHalfCd = false;
+        }
+      }
+      const ltCastTime = 1.50 / castSpeed + 0.40;
+      const ltEffCd = 15.0 * (1 - cappedCdr / 100) * (hasLtHalfCd ? 0.5 : 1);
+      const ltCycle = ltEffCd + ltCastTime;
+      const ltHitNonCrit = finalAtk * (LIGHTNING_PCT[ltLv] || 3.63) * lightMult * aoeMult;
+      const ltHitCrit = ltHitNonCrit * finalCd;
+      const ltDps = ltOn ? (ltHitNonCrit * critMult / ltCycle) : 0;
+      const ltCastShare = ltOn ? (ltCastTime / ltCycle) : 0;
+
+      // 4. Flame Hydra: CD 13s, dur 10s * durMult (max 1 active), 0.30/CS + 0.52s, Fire * Proj * Summon, 2 or 6 balls/s, dmg = ATK * (1 + skill%)
+      const hyOn = Boolean($('mSkHydra') && $('mSkHydra').checked);
+      const hyLv = Number($('mSkHydraLv')?.value || 5);
+      const baseHasHydraFast = Boolean($('mSkHydraFast')?.checked) || Boolean($('mOldHydraFast')?.checked);
+      let hasHydraFast = baseHasHydraFast;
+      if (newGear || oldGear) {
+        if (newGear && newGear.hydraFast) {
+          hasHydraFast = true;
+        } else if (oldGear && oldGear.hydraFast && !(newGear && newGear.hydraFast)) {
+          hasHydraFast = false;
+        }
+      }
+      const hyRate = hasHydraFast ? 6 : 2;
+      const hyCastTime = 0.30 / castSpeed + 0.52;
+      const hyCycle = 13.0 * (1 - cappedCdr / 100) + hyCastTime;
+      const hyUptime = Math.min(1, (10.0 * durMult) / hyCycle);
+      const hyBallNonCrit = finalAtk * (1 + (HYDRA_PCT[hyLv] || 2.90)) * fireMult * projMult * summonMult;
+      const hyBallCrit = hyBallNonCrit * finalCd;
+      const hyDps = hyOn ? (hyUptime * hyRate * hyBallNonCrit * critMult) : 0;
+      const hyCastShare = hyOn ? (hyCastTime / hyCycle) : 0;
+
+      // 5. Blizzard: CD 22s, 0.50/CS + 0.40s, Cold * AOE, ticks every 0.6s over staySec
+      const bzOn = Boolean($('mSkBlizzard') && $('mSkBlizzard').checked);
+      const bzLv = Number($('mSkBlizzardLv')?.value || 5);
+      const bzSec = Math.max(0.6, num('mSkBlizzardSec') || 6);
+      const bzTicks = bzSec / 0.6;
+      const bzCastTime = 0.50 / castSpeed + 0.40;
+      const bzCycle = 22.0 * (1 - cappedCdr / 100) + bzCastTime;
+      const bzTickNonCrit = finalAtk * (BLIZZARD_PCT[bzLv] || 1.14) * coldMult * aoeMult;
+      const bzTickCrit = bzTickNonCrit * finalCd;
+      const bzDps = bzOn ? (bzTickNonCrit * bzTicks * critMult / bzCycle) : 0;
+      const bzCastShare = bzOn ? (bzCastTime / bzCycle) : 0;
+
+      // 6. Meteor Strike: CD 18s, 0.50/CS + 0.40s, Fire * AOE
+      const mtOn = Boolean($('mSkMeteor') && $('mSkMeteor').checked);
+      const mtLv = Number($('mSkMeteorLv')?.value || 5);
+      const mtCastTime = 0.50 / castSpeed + 0.40;
+      const mtCycle = 18.0 * (1 - cappedCdr / 100) + mtCastTime;
+      const mtHitNonCrit = finalAtk * (METEOR_PCT[mtLv] || 7.30) * fireMult * aoeMult;
+      const mtHitCrit = mtHitNonCrit * finalCd;
+      const mtDps = mtOn ? (mtHitNonCrit * critMult / mtCycle) : 0;
+      const mtCastShare = mtOn ? (mtCastTime / mtCycle) : 0;
+
+      // Basic Attack: Fire * Proj, always deducts total cast-time share
+      const totalCastShare = Math.min(0.95, fbCastShare + ioCastShare + ltCastShare + hyCastShare + bzCastShare + mtCastShare);
+      const basicUptime = Math.max(0, 1 - totalCastShare);
+      const basicHitNonCrit = finalAtk * fireMult * projMult;
+      const basicHitCrit = basicHitNonCrit * finalCd;
+      const basicDps = finalAtk * finalAs * critMult * fireMult * projMult * basicUptime;
+
+      const skillDps = fbDps + ioDps + ltDps + hyDps + bzDps + mtDps;
+      const totalDps = basicDps + skillDps;
+
+      return {
+        finalAtk, finalAs, castSpeed, cappedCdr, finalCrPct, finalCdPct, curBaseCr, curCritCoeffPct,
+        fireMult, coldMult, lightMult, projMult, aoeMult, summonMult,
+        basicHitNonCrit, basicHitCrit, basicUptime, basicDps,
+        fbOn, fbCastTime, fbCycle, fbCastShare, fbHitCrit, fbDps,
+        ioOn, ioCastTime, ioCycle, ioCastShare, ioTickCrit, ioDps,
+        ltOn, ltCastTime, ltCycle, ltCastShare, ltHitCrit, ltDps, hasLtHalfCd,
+        hyOn, hyCastTime, hyCycle, hyCastShare, hyUptime, hyRate, hyBallCrit, hyDps,
+        bzOn, bzCastTime, bzCycle, bzCastShare, bzTicks, bzTickCrit, bzDps,
+        mtOn, mtCastTime, mtCycle, mtCastShare, mtHitCrit, mtDps,
+        skillDps, totalDps,
+      };
+    }
+
+    function updateMage() {
+      if (!$('mKpiBaseDps')) return;
+      const oldG = readMageGear('mOld');
+      const newG = readMageGear('mNew');
+      const base = computeMageState(null, null);
+      const after = computeMageState(newG, oldG);
+
+      if ($('mDispCrCoeff')) {
+        const cMult = 1 + base.curCritCoeffPct / 100;
+        const aMult = 1 + after.curCritCoeffPct / 100;
+        $('mDispCrCoeff').textContent = base.curBaseCr > 0
+          ? `+${base.curCritCoeffPct.toFixed(1)}% (×${cMult.toFixed(2)})` + (Math.abs(after.curCritCoeffPct - base.curCritCoeffPct) > 0.05 ? ` → +${after.curCritCoeffPct.toFixed(1)}% (×${aMult.toFixed(2)})` : '')
+          : '--';
+      }
+      if ($('mDispFlatAtk')) {
+        const bPct = Math.max(0, num('mAtkBucketBase'));
+        const bMult = 1 + bPct / 100;
+        $('mDispFlatAtk').textContent = `${fmtNum(Math.max(0, num('mAtkTotal')) / bMult, 0)} (×${bMult.toFixed(2)})`;
+      }
+      $('mKpiBaseDps').textContent = fmtNum(base.totalDps, 0);
+      $('mKpiBaseSub').textContent = `普攻 ${fmtNum(base.basicDps, 0)} (${(base.basicUptime * 100).toFixed(0)}%) · 技能 ${fmtNum(base.skillDps, 0)}`;
+
+      const diffDps = after.totalDps - base.totalDps;
+      $('mKpiNewDps').textContent = fmtNum(after.totalDps, 0);
+      $('mKpiDeltaDps').textContent = `${diffDps >= 0 ? '+' : ''}${fmtNum(diffDps, 0)} (${pctChange(base.totalDps, after.totalDps)})`;
+      $('mKpiDeltaDps').className = `text-xs font-mono mt-1 ${diffDps >= 0 ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      $('mKpiSkillDps').textContent = fmtNum(after.skillDps, 0);
+      $('mKpiSkillDiff').textContent = `原 ${fmtNum(base.skillDps, 0)} (${pctChange(base.skillDps, after.skillDps)})`;
+      $('mKpiSkillDiff').className = `text-xs font-mono mt-1 ${after.skillDps >= base.skillDps ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      $('mKpiBasicCrit').textContent = fmtNum(after.basicHitCrit, 0);
+      $('mKpiBasicDiff').textContent = `原 ${fmtNum(base.basicHitCrit, 0)} (${pctChange(base.basicHitCrit, after.basicHitCrit)})`;
+      $('mKpiBasicDiff').className = `text-xs font-mono mt-1 ${after.basicHitCrit >= base.basicHitCrit ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      $('mSkFireballInfo').textContent = `週期 ${base.fbCycle.toFixed(2)}s (施法 ${base.fbCastTime.toFixed(2)}s · 佔 ${(base.fbCastShare * 100).toFixed(1)}%)`;
+      $('mSkFireballDps').textContent = base.fbOn ? `DPS: ${fmtNum(base.fbDps, 0)} → ${fmtNum(after.fbDps, 0)} (${pctChange(base.fbDps, after.fbDps)})` : '未啟用';
+      $('mSkIceOrbInfo').textContent = `週期 ${base.ioCycle.toFixed(2)}s (施法 ${base.ioCastTime.toFixed(2)}s · 佔 ${(base.ioCastShare * 100).toFixed(1)}%)`;
+      $('mSkIceOrbDps').textContent = base.ioOn ? `DPS: ${fmtNum(base.ioDps, 0)} → ${fmtNum(after.ioDps, 0)} (${pctChange(base.ioDps, after.ioDps)})` : '未啟用';
+      const ltCycleStr = Math.abs(after.ltCycle - base.ltCycle) > 0.01 ? `${base.ltCycle.toFixed(2)}s → ${after.ltCycle.toFixed(2)}s` : `${base.ltCycle.toFixed(2)}s`;
+      const ltHalfTag = (base.hasLtHalfCd || after.hasLtHalfCd) ? ` · 冷卻÷2(${base.hasLtHalfCd ? '有' : '無'}→${after.hasLtHalfCd ? '有' : '無'})` : '';
+      $('mSkLightningInfo').textContent = `週期 ${ltCycleStr} (施法 ${base.ltCastTime.toFixed(2)}s · 佔 ${(base.ltCastShare * 100).toFixed(1)}%)${ltHalfTag}`;
+      $('mSkLightningDps').textContent = base.ltOn ? `DPS: ${fmtNum(base.ltDps, 0)} → ${fmtNum(after.ltDps, 0)} (${pctChange(base.ltDps, after.ltDps)})` : '未啟用';
+      const hyRateStr = base.hyRate !== after.hyRate ? `${base.hyRate}→${after.hyRate}球/秒` : `${base.hyRate}球/秒`;
+      $('mSkHydraInfo').textContent = `覆蓋 ${(base.hyUptime * 100).toFixed(0)}% · ${hyRateStr} · 施法 ${base.hyCastTime.toFixed(2)}s (${(base.hyCastShare * 100).toFixed(1)}%)`;
+      $('mSkHydraDps').textContent = base.hyOn ? `DPS: ${fmtNum(base.hyDps, 0)} → ${fmtNum(after.hyDps, 0)} (${pctChange(base.hyDps, after.hyDps)})` : '未啟用';
+      $('mSkBlizzardInfo').textContent = `週期 ${base.bzCycle.toFixed(2)}s · ${base.bzTicks.toFixed(0)}跳 · 施法 ${base.bzCastTime.toFixed(2)}s (${(base.bzCastShare * 100).toFixed(1)}%)`;
+      $('mSkBlizzardDps').textContent = base.bzOn ? `DPS: ${fmtNum(base.bzDps, 0)} → ${fmtNum(after.bzDps, 0)} (${pctChange(base.bzDps, after.bzDps)})` : '未啟用';
+      $('mSkMeteorInfo').textContent = `週期 ${base.mtCycle.toFixed(2)}s · 黃字 ${fmtNum(after.mtHitCrit, 0)} · 施法 ${base.mtCastTime.toFixed(2)}s (${(base.mtCastShare * 100).toFixed(1)}%)`;
+      $('mSkMeteorDps').textContent = base.mtOn ? `DPS: ${fmtNum(base.mtDps, 0)} → ${fmtNum(after.mtDps, 0)} (${pctChange(base.mtDps, after.mtDps)})` : '未啟用';
+
+      const rows = [
+        ['攻擊傷害', fmtNum(base.finalAtk, 0), fmtNum(after.finalAtk, 0), pctChange(base.finalAtk, after.finalAtk), after.finalAtk - base.finalAtk],
+        ['施法速度', `×${base.castSpeed.toFixed(2)}`, `×${after.castSpeed.toFixed(2)}`, pctChange(base.castSpeed, after.castSpeed), after.castSpeed - base.castSpeed],
+        ['冷卻縮減 (上限75%)', `${base.cappedCdr.toFixed(1)}%`, `${after.cappedCdr.toFixed(1)}%`, `${(after.cappedCdr - base.cappedCdr) >= 0 ? '+' : ''}${(after.cappedCdr - base.cappedCdr).toFixed(1)}%`, after.cappedCdr - base.cappedCdr],
+        ['暴擊機率 / 傷害', `${base.finalCrPct.toFixed(1)}% / ${base.finalCdPct.toFixed(0)}%`, `${after.finalCrPct.toFixed(1)}% / ${after.finalCdPct.toFixed(0)}%`, pctChange(1 + (base.finalCrPct / 100) * (base.finalCdPct / 100 - 1), 1 + (after.finalCrPct / 100) * (after.finalCdPct / 100 - 1)), 0],
+        ['火 / 冰 / 雷層', `×${base.fireMult.toFixed(2)} / ×${base.coldMult.toFixed(2)} / ×${base.lightMult.toFixed(2)}`, `×${after.fireMult.toFixed(2)} / ×${after.coldMult.toFixed(2)} / ×${after.lightMult.toFixed(2)}`, pctChange(base.fireMult, after.fireMult), after.fireMult - base.fireMult],
+        ['投射 / 範圍 / 召喚', `×${base.projMult.toFixed(2)} / ×${base.aoeMult.toFixed(2)} / ×${base.summonMult.toFixed(2)}`, `×${after.projMult.toFixed(2)} / ×${after.aoeMult.toFixed(2)} / ×${after.summonMult.toFixed(2)}`, pctChange(base.projMult * base.aoeMult * base.summonMult, after.projMult * after.aoeMult * after.summonMult), after.projMult * after.aoeMult * after.summonMult - base.projMult * base.aoeMult * base.summonMult],
+        ['火球術 DPS', fmtNum(base.fbDps, 0), fmtNum(after.fbDps, 0), pctChange(base.fbDps, after.fbDps), after.fbDps - base.fbDps],
+        ['冰球術 DPS', fmtNum(base.ioDps, 0), fmtNum(after.ioDps, 0), pctChange(base.ioDps, after.ioDps), after.ioDps - base.ioDps],
+        ['閃電術 DPS', fmtNum(base.ltDps, 0), fmtNum(after.ltDps, 0), pctChange(base.ltDps, after.ltDps), after.ltDps - base.ltDps],
+        ['烈焰九頭蛇 DPS', fmtNum(base.hyDps, 0), fmtNum(after.hyDps, 0), pctChange(base.hyDps, after.hyDps), after.hyDps - base.hyDps],
+        ['暴風雪 DPS', fmtNum(base.bzDps, 0), fmtNum(after.bzDps, 0), pctChange(base.bzDps, after.bzDps), after.bzDps - base.bzDps],
+        ['隕石打擊 DPS', fmtNum(base.mtDps, 0), fmtNum(after.mtDps, 0), pctChange(base.mtDps, after.mtDps), after.mtDps - base.mtDps],
+        ['有效普攻 DPS', fmtNum(base.basicDps, 0), fmtNum(after.basicDps, 0), pctChange(base.basicDps, after.basicDps), after.basicDps - base.basicDps],
+        ['總計完整 DPS', fmtNum(base.totalDps, 0), fmtNum(after.totalDps, 0), pctChange(base.totalDps, after.totalDps), after.totalDps - base.totalDps],
+      ];
+
+      $('mBreakdownBody').innerHTML = rows.map(([name, b, a, p, d]) => {
+        const cls = d > 1e-6 ? 'text-emerald-400' : d < -1e-6 ? 'text-rose-400' : 'text-zinc-400';
+        const bold = name === '總計完整 DPS' ? 'font-bold text-zinc-100' : 'text-zinc-300';
+        return `<tr class="${bold}">
+          <td class="py-2 pr-2 font-sans">${name}</td>
+          <td class="py-2 px-2 text-right text-zinc-300">${b}</td>
+          <td class="py-2 px-2 text-right">${a}</td>
+          <td class="py-2 pl-2 text-right ${cls}">${p}</td>
+        </tr>`;
+      }).join('');
+
+      // Update Stage Monster HP % Check Bar (single crit hit, After swap)
+      const st = MAGE_STAGES[mageStageKey] || MAGE_STAGES.p320;
+      if ($('mStageHpMeta')) {
+        $('mStageHpMeta').textContent = `${st.label} · 平均怪血 ${fmtNum(st.avgHp, 0)} ｜ 最硬怪（${st.maxName}）${fmtNum(st.maxHp, 0)}`;
+      }
+      if ($('mStagePctRow')) {
+        const items = [];
+        if (after.fbOn) items.push({ name: '火球術（單發黃字）', dmg: after.fbHitCrit, cls: 'text-orange-300 border-orange-500/35' });
+        if (after.ioOn) items.push({ name: '冰球術（單發黃字）', dmg: after.ioTickCrit, cls: 'text-sky-300 border-sky-500/35' });
+        if (after.ltOn) items.push({ name: '閃電術（單發黃字）', dmg: after.ltHitCrit, cls: 'text-yellow-300 border-yellow-500/35' });
+        if (after.hyOn) items.push({ name: '九頭蛇（單球黃字）', dmg: after.hyBallCrit, cls: 'text-rose-300 border-rose-500/35' });
+        if (after.bzOn) items.push({ name: '暴風雪（單跳黃字）', dmg: after.bzTickCrit, cls: 'text-cyan-300 border-cyan-500/35' });
+        if (after.mtOn) items.push({ name: '隕石打擊（單發黃字）', dmg: after.mtHitCrit, cls: 'text-red-300 border-red-500/35' });
+        items.push({ name: '普攻（單發黃字）', dmg: after.basicHitCrit, cls: 'text-zinc-200 border-surface-700' });
+
+        $('mStagePctRow').innerHTML = items.map((it) => {
+          const avgPct = (it.dmg / st.avgHp) * 100;
+          const maxPct = (it.dmg / st.maxHp) * 100;
+          const maxBadge = maxPct >= 100
+            ? `<span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px]">秒殺</span>`
+            : `<span class="text-zinc-400 text-[10px]">約 ${Math.ceil(100 / Math.max(0.0001, maxPct))} 下</span>`;
+          return `<div class="rounded-lg bg-surface-950 border ${it.cls} px-3 py-2 space-y-1">
+            <div class="flex items-center justify-between gap-2">
+              <span class="font-sans font-semibold text-[11px] truncate">${it.name}</span>
+              ${maxBadge}
+            </div>
+            <div class="flex items-baseline justify-between text-[11px]">
+              <span class="text-zinc-400">平均怪血</span>
+              <span class="font-bold ${avgPct >= 100 ? 'text-emerald-400' : 'text-amber-300'}">${avgPct >= 1000 ? avgPct.toFixed(0) : avgPct.toFixed(1)}%</span>
+            </div>
+            <div class="flex items-baseline justify-between text-[11px]">
+              <span class="text-zinc-400">最硬（${st.maxName}）</span>
+              <span class="font-bold ${maxPct >= 100 ? 'text-emerald-400' : 'text-rose-300'}">${maxPct >= 1000 ? maxPct.toFixed(0) : maxPct.toFixed(1)}%</span>
+            </div>
+          </div>`;
+        }).join('');
+      }
+
+      const mCanvas = $('mageDpsChart');
+      if (mCanvas && typeof Chart !== 'undefined') {
+        if (mageDpsChart) mageDpsChart.destroy();
+        mageDpsChart = new Chart(mCanvas.getContext('2d'), {
+          type: 'bar',
+          data: {
+            labels: ['有效普攻 DPS', '技能總計 DPS', '總計完整 DPS'],
+            datasets: [
+              {
+                label: '換裝前',
+                data: [Math.round(base.basicDps), Math.round(base.skillDps), Math.round(base.totalDps)],
+                backgroundColor: 'rgba(113, 113, 122, 0.72)',
+                borderColor: 'rgba(161, 161, 170, 0.9)',
+                borderWidth: 1,
+                borderRadius: 6,
+              },
+              {
+                label: '換裝後（新裝備）',
+                data: [Math.round(after.basicDps), Math.round(after.skillDps), Math.round(after.totalDps)],
+                backgroundColor: 'rgba(168, 85, 247, 0.78)',
+                borderColor: 'rgba(192, 132, 252, 1)',
+                borderWidth: 1,
+                borderRadius: 6,
+              },
+            ],
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: {
+              legend: { labels: { color: '#d4d4d8', font: { size: 11 } } },
+              tooltip: {
+                callbacks: {
+                  label: (ctx) => `${ctx.dataset.label}: ${Number(ctx.raw || 0).toLocaleString('en-US')}`,
+                },
+              },
+            },
+            scales: {
+              x: { ticks: { color: '#a1a1aa', font: { size: 11 } }, grid: { color: 'rgba(63,63,70,0.3)' } },
+              y: {
+                beginAtZero: true,
+                ticks: {
+                  color: '#a1a1aa',
+                  font: { size: 10 },
+                  callback: (v) => v >= 1e6 ? `${(v / 1e6).toFixed(1)}M` : v >= 1e3 ? `${(v / 1e3).toFixed(0)}K` : v,
+                },
+                grid: { color: 'rgba(63,63,70,0.3)' },
+              },
+            },
+          },
+        });
+      }
+    }
+
+    // === Mage Short Code (v0x10 Base64url + Varint + Checksum, 15 fields) ===
+    const MAGE_CODE_FIELDS = [
+      ['mAtkTotal', 1], ['mAsTotal', 100], ['mCastSpeed', 100], ['mCdrPct', 10],
+      ['mCrTotal', 10], ['mCdTotal', 10], ['mFirePct', 10], ['mColdPct', 10],
+      ['mLightPct', 10], ['mProjPct', 10], ['mAoePct', 10], ['mSummonPct', 10],
+      ['mDurPct', 10], ['mCrBase', 10], ['mAtkBucketBase', 10],
+    ];
+
+    function encodeMageStatsCode() {
+      const arr = [0x10]; // version 0x10: Mage 15 fields
+      MAGE_CODE_FIELDS.forEach(([id, scale]) => writeVarint(arr, num(id) * scale));
+      arr.push(computeHexChecksum(arr, arr.length));
+      return bytesToBase64Url(new Uint8Array(arr));
+    }
+
+    function decodeMageStatsCode(raw) {
+      let input = String(raw || '').trim();
+      if (!input) return { ok: false, error: '請先貼上法師短碼或 ?ms= 專屬網址。' };
+      if (input.includes('?ms=') || input.includes('&ms=')) {
+        try {
+          const u = new URL(input);
+          const p = u.searchParams.get('ms');
+          if (p) input = p.trim();
+        } catch (_) {
+          const m = input.match(/[?&]ms=([A-Za-z0-9_-]+)/);
+          if (m) input = m[1];
+        }
+      }
+      const clean = input.replace(/\s+/g, '');
+      if (!/^[A-Za-z0-9_-]+$/.test(clean) || clean.length < 16) {
+        return { ok: false, error: '法師短碼格式錯誤，請確認沒有漏字。' };
+      }
+      let bytes;
+      try { bytes = base64UrlToBytes(clean); } catch (_) { return { ok: false, error: '法師短碼解析失敗。' }; }
+      if (bytes.length < 17 || bytes[0] !== 0x10) {
+        return { ok: false, error: '這不是法師短碼（版本碼需為 0x10）。' };
+      }
+      const plen = bytes.length - 1;
+      if (bytes[plen] !== computeHexChecksum(bytes, plen)) {
+        return { ok: false, error: '法師短碼校驗失敗：可能有大小寫或字元錯誤。' };
+      }
+      const st = { pos: 1 };
+      const stats = {};
+      for (const [id, scale] of MAGE_CODE_FIELDS) {
+        const v = readVarint(bytes, st, plen);
+        if (v === null) return { ok: false, error: '法師短碼欄位解析失敗。' };
+        stats[id] = scale === 1 ? v : Number((v / scale).toFixed(scale === 100 ? 2 : 1));
+      }
+      if (st.pos !== plen) return { ok: false, error: '法師短碼有多餘位元組。' };
+      return { ok: true, code: clean, stats };
+    }
+
+    function applyMageCodeValue(rawVal, silentFail = false) {
+      const statusEl = $('mStatCodeStatus');
+      const res = decodeMageStatsCode(rawVal);
+      if (!res.ok) {
+        if (!silentFail && statusEl) {
+          statusEl.textContent = res.error;
+          statusEl.className = 'text-[11px] font-mono text-rose-400 break-words';
+          showToast(res.error);
+        }
+        return false;
+      }
+      if ($('mStatCode')) $('mStatCode').value = res.code;
+      Object.entries(res.stats).forEach(([k, v]) => { if ($(k)) $(k).value = v; });
+      updateMage();
+      if ($('mAtkCalibBefore') && res.stats.mAtkTotal) $('mAtkCalibBefore').value = res.stats.mAtkTotal;
+      if (statusEl) {
+        statusEl.textContent = `已還原 15 項法師面板（ATK ${fmtNum(res.stats.mAtkTotal)} / 施速 ×${res.stats.mCastSpeed} / CDR ${res.stats.mCdrPct}% / 火 ${res.stats.mFirePct}%）`;
+        statusEl.className = 'text-[11px] font-mono text-emerald-400 break-words';
+      }
+      showToast('已還原 15 項法師面板數據');
+      return true;
+    }
+
+    if ($('mBtnGenCode')) {
+      $('mBtnGenCode').addEventListener('click', () => {
+        const code = encodeMageStatsCode();
+        $('mStatCode').value = code;
+        $('mStatCodeStatus').textContent = `已產生並複製 ${code.length} 碼法師短碼：${code}`;
+        $('mStatCodeStatus').className = 'text-[11px] font-mono text-indigo-300 break-words';
+        copyTextWithFallback(code, `已複製 ${code.length} 碼法師短碼`);
+      });
+    }
+    if ($('mBtnCopyUrl')) {
+      $('mBtnCopyUrl').addEventListener('click', () => {
+        const code = encodeMageStatsCode();
+        $('mStatCode').value = code;
+        const url = new URL(window.location.href);
+        url.searchParams.delete('s');
+        url.searchParams.set('ms', code);
+        $('mStatCodeStatus').textContent = `已複製法師專屬網址（${code.length} 碼，打開自動切至法師還原）`;
+        $('mStatCodeStatus').className = 'text-[11px] font-mono text-sky-300 break-words';
+        copyTextWithFallback(url.toString(), '已複製法師專屬還原網址');
+      });
+    }
+    if ($('mBtnApplyCode')) $('mBtnApplyCode').addEventListener('click', () => applyMageCodeValue($('mStatCode').value));
+    if ($('mStatCode')) {
+      $('mStatCode').addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') { e.preventDefault(); applyMageCodeValue($('mStatCode').value); }
+      });
+    }
+
+    // === Mage Gear AI Screenshot OCR (reuses saved Gemini API key & fallback) ===
+    async function parseMageGearImageWithGemini(file, prefix) {
+      const apiKey = $('geminiApiKey') ? $('geminiApiKey').value.trim() : '';
+      const statusEl = $(prefix + 'ImgStatus');
+      if (!apiKey) {
+        if (statusEl) statusEl.textContent = '⚠️ 請先切到「遊俠換裝模擬」上方填入並儲存 Gemini API Key';
+        showToast('請先填入並儲存 Gemini API Key');
+        return;
+      }
+      const chosenModel = $('geminiModel') ? $('geminiModel').value : 'gemini-3.8-flash';
+      const fallbackModels = [chosenModel, 'gemini-3.5-flash-lite', 'gemini-3.6-flash', 'gemini-3.8-flash'].filter((m, i, a) => a.indexOf(m) === i);
+      if (statusEl) statusEl.textContent = '⏳ AI 辨識法師裝備中...';
+
+      try {
+        const base64 = await fileToBase64(file);
+        const promptText = `你是一個專門解析《TBH: Task Bar Hero》遊戲法師裝備截圖的助手。請仔細讀取圖片中所有詞條（包含頂部武器基礎攻擊、固有屬性、裝飾槽、雕刻槽、銘文槽），把同類數值加總後，嚴格只回傳以下 JSON 物件（不要加 markdown 區塊或解釋）：
+{
+  "name": "裝備名稱",
+  "atk": 數字(頂部武器基礎攻擊與所有固定攻擊傷害+的總和),
+  "atkAdd": 數字(所有攻擊傷害提高+%的總和),
+  "castAdd": 數字(所有一般詞條/銘文的施法速度+%總和，不含法杖武器固有乘算施速),
+  "castMult": 數字(若為法杖/權杖武器固有乘算施法速度+%，填此欄，否則0),
+  "cdr": 數字(所有冷卻縮減+%總和),
+  "as": 數字(所有攻擊速度+%總和),
+  "cr": 數字(所有固定暴擊率+%總和，如固有屬性暴擊率+4.2%),
+  "crMult": 數字(所有暴擊率係數/暴擊機率乘數+%總和),
+  "cd": 數字(所有暴擊傷害+%總和),
+  "fire": 數字(所有火焰傷害+%總和),
+  "cold": 數字(所有冰冷傷害+%總和),
+  "light": 數字(所有雷電/閃電傷害+%總和),
+  "proj": 數字(所有投射物傷害+%總和),
+  "aoe": 數字(所有範圍傷害+%總和),
+  "summon": 數字(所有召喚物傷害+%總和),
+  "dur": 數字(所有技能持續時間+%總和),
+  "ltHalfCd": 布林值(若獨特屬性包含「Lightning skill's cooldown is reduced by 50%」或「閃電術冷卻時間減少50%」則為 true，否則 false),
+  "hydraFast": 布林值(若獨特屬性包含九頭蛇攻速提高/射速變為3倍相關詞條則為 true，否則 false)
+}`;
+
+        let data = null;
+        let lastErr = '';
+        for (const model of fallbackModels) {
+          const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'x-goog-api-key': apiKey },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: promptText }, { inline_data: { mime_type: file.type || 'image/png', data: base64 } }] }],
+              generationConfig: { responseMimeType: 'application/json' },
+            }),
+          });
+          if (resp.ok) { data = await resp.json(); break; }
+          lastErr = `HTTP ${resp.status}`;
+          if (![400, 403, 404, 429, 500, 502, 503, 504].includes(resp.status)) break;
+        }
+        if (!data) throw new Error(lastErr || 'API 呼叫失敗');
+
+        const rawText = data.candidates?.[0]?.content?.parts?.[0]?.text || '';
+        const cleaned = rawText.replace(/```json|```/gi, '').trim();
+        const parsed = JSON.parse(cleaned);
+
+        const mapFields = ['atk', 'atkAdd', 'castAdd', 'castMult', 'cdr', 'as', 'cr', 'crMult', 'cd', 'fire', 'cold', 'light', 'proj', 'aoe', 'summon', 'dur'];
+        mapFields.forEach((f) => {
+          const cap = f.charAt(0).toUpperCase() + f.slice(1);
+          const el = $(prefix + cap);
+          if (el) el.value = Number.isFinite(Number(parsed[f])) ? Number(parsed[f]) : 0;
+        });
+        if ($(prefix + 'LtHalfCd')) {
+          $(prefix + 'LtHalfCd').checked = Boolean(parsed.ltHalfCd);
+        }
+        if ($(prefix + 'HydraFast')) {
+          $(prefix + 'HydraFast').checked = Boolean(parsed.hydraFast);
+        }
+        if (parsed.name && $(prefix + 'GearTitle')) {
+          $(prefix + 'GearTitle').textContent = parsed.name;
+        }
+        if (statusEl) statusEl.textContent = `✅ 已辨識：${parsed.name || '法師裝備'}`;
+        updateMage();
+        showToast(`已辨識法師裝備：${parsed.name || '完成'}`);
+      } catch (err) {
+        if (statusEl) statusEl.textContent = `❌ 辨識失敗：${err.message || err}`;
+        showToast('法師裝備截圖辨識失敗');
+      }
+    }
+
+    ['mOld', 'mNew'].forEach((prefix) => {
+      const card = $(prefix + 'GearCard');
+      const drop = $(prefix + 'ImgDrop');
+      const input = $(prefix + 'ImgInput');
+      if (!card || !drop || !input) return;
+      card.addEventListener('click', () => { activeMagePasteTarget = prefix; });
+      card.addEventListener('focusin', () => { activeMagePasteTarget = prefix; });
+      drop.addEventListener('dragover', (e) => { e.preventDefault(); drop.classList.add('drop-active'); });
+      drop.addEventListener('dragleave', () => drop.classList.remove('drop-active'));
+      drop.addEventListener('drop', (e) => {
+        e.preventDefault();
+        drop.classList.remove('drop-active');
+        const f = e.dataTransfer.files?.[0];
+        if (f && f.type.startsWith('image/')) parseMageGearImageWithGemini(f, prefix);
+      });
+      input.addEventListener('change', (e) => {
+        const f = e.target.files?.[0];
+        if (f) parseMageGearImageWithGemini(f, prefix);
+        e.target.value = '';
+      });
+    });
+
+    Object.keys(MAGE_DEFAULTS).forEach((id) => {
+      if ($(id)) $(id).addEventListener('input', updateMage);
+    });
+    document.querySelectorAll('.mage-skill-chk').forEach((chk) => {
+      chk.addEventListener('change', () => {
+        const checked = document.querySelectorAll('.mage-skill-chk:checked');
+        if (checked.length > 2) {
+          chk.checked = false;
+          showToast('法師主動技能最多只能選 2 個');
+          return;
+        }
+        updateMage();
+      });
+    });
+    ['mSkFireballLv', 'mSkIceOrbLv', 'mSkLightningLv', 'mSkLightningHalfCd', 'mOldLtHalfCd', 'mNewLtHalfCd', 'mSkHydraLv', 'mSkHydraFast', 'mOldHydraFast', 'mNewHydraFast', 'mSkBlizzardLv', 'mSkMeteorLv', 'mBuffBlessing', 'mBuffBlessingLv', 'mRelicTwin'].forEach((id) => {
+      if ($(id)) $(id).addEventListener('change', updateMage);
+    });
+    if ($('mBtnReset')) {
+      $('mBtnReset').addEventListener('click', () => {
+        Object.entries(MAGE_DEFAULTS).forEach(([k, v]) => { if ($(k)) $(k).value = v; });
+        updateMage();
+        showToast('已重置法師模擬數值');
+      });
+    }
+    if ($('mBtnClearGear')) {
+      $('mBtnClearGear').addEventListener('click', () => {
+        Object.keys(MAGE_DEFAULTS).filter((k) => k.startsWith('mOld') || k.startsWith('mNew')).forEach((k) => {
+          if ($(k)) $(k).value = 0;
+        });
+        if ($('mOldLtHalfCd')) $('mOldLtHalfCd').checked = false;
+        if ($('mNewLtHalfCd')) $('mNewLtHalfCd').checked = false;
+        if ($('mOldHydraFast')) $('mOldHydraFast').checked = false;
+        if ($('mNewHydraFast')) $('mNewHydraFast').checked = false;
+        if ($('mOldGearTitle')) $('mOldGearTitle').textContent = '舊裝備 (Before)';
+        if ($('mNewGearTitle')) $('mNewGearTitle').textContent = '新裝備 (After)';
+        updateMage();
+        showToast('已清空法師新舊裝備');
+      });
+    }
+
+    // Mage Reverse-Calculation Mini Tool (same 3 modes as Ranger)
+    if ($('mAtkCalibBefore') && !$('mAtkCalibBefore').value) {
+      $('mAtkCalibBefore').value = num('mAtkTotal') || '';
+    }
+    function setMageStage(key) {
+      mageStageKey = key;
+      const isP = key === 'p320';
+      if ($('mStageBtnP320')) $('mStageBtnP320').className = isP ? 'px-2.5 py-1 rounded-md bg-rose-600 text-white font-semibold transition' : 'px-2.5 py-1 rounded-md text-zinc-300 hover:bg-surface-800 font-medium transition';
+      if ($('mStageBtn39')) $('mStageBtn39').className = !isP ? 'px-2.5 py-1 rounded-md bg-amber-600 text-white font-semibold transition' : 'px-2.5 py-1 rounded-md text-zinc-300 hover:bg-surface-800 font-medium transition';
+      updateMage();
+    }
+    if ($('mStageBtnP320')) $('mStageBtnP320').addEventListener('click', () => setMageStage('p320'));
+    if ($('mStageBtn39')) $('mStageBtn39').addEventListener('click', () => setMageStage('s39'));
+
+    if ($('mBtnToggleAtkCalib')) {
+      $('mBtnToggleAtkCalib').addEventListener('click', () => {
+        const panel = $('mAtkCalibPanel');
+        panel.classList.toggle('hidden');
+        const isHidden = panel.classList.contains('hidden');
+        $('mBtnToggleAtkCalib').textContent = isHidden ? '展開反推工具 ▼' : '收合反推工具 ▲';
+        if (!isHidden && !$('mAtkCalibBefore').value) $('mAtkCalibBefore').value = num('mAtkTotal') || '';
+      });
+    }
+    if ($('mAtkCalibMode')) {
+      $('mAtkCalibMode').addEventListener('change', () => {
+        const mode = $('mAtkCalibMode').value;
+        $('mAtkCalibPctWrap').classList.toggle('hidden', mode !== 'dual');
+        $('mAtkCalibRoots').classList.add('hidden');
+        $('mAtkCalibRoots').innerHTML = '';
+        if (mode === 'flat') {
+          $('mAtkCalibDeltaLabel').textContent = '固定攻擊變化 X';
+          $('mAtkCalibDelta').placeholder = '例：1000';
+        } else if (mode === 'pct') {
+          $('mAtkCalibDeltaLabel').textContent = '攻擊傷害%變化 Y';
+          $('mAtkCalibDelta').placeholder = '例：50';
+        } else {
+          $('mAtkCalibDeltaLabel').textContent = '固定攻擊總和 X';
+          $('mAtkCalibDelta').placeholder = '例：1500';
+        }
+      });
+    }
+    if ($('mBtnApplyAtkCalib')) {
+      $('mBtnApplyAtkCalib').addEventListener('click', () => {
+        const mode = $('mAtkCalibMode').value;
+        const before = parseFloat($('mAtkCalibBefore').value);
+        const after = parseFloat($('mAtkCalibAfter').value);
+        const delta = Math.abs(parseFloat($('mAtkCalibDelta').value));
+        const statusEl = $('mAtkCalibStatus');
+        const rootsEl = $('mAtkCalibRoots');
+        rootsEl.classList.add('hidden');
+        rootsEl.innerHTML = '';
+
+        if (!Number.isFinite(before) || before <= 0 || !Number.isFinite(after) || after < 0 || !Number.isFinite(delta) || delta <= 0) {
+          statusEl.textContent = '請填入有效的「原本白字」、「換裝後白字」與大於 0 的詞條變化量。';
+          statusEl.className = 'text-[11px] font-mono text-rose-400';
+          return;
+        }
+        const diff = Math.abs(after - before);
+        if (diff === 0) {
+          statusEl.textContent = '原本與換裝後白字相同，無法反推。';
+          statusEl.className = 'text-[11px] font-mono text-rose-400';
+          return;
+        }
+
+        if (mode === 'dual') {
+          const pctDelta = Math.abs(parseFloat($('mAtkCalibPctDelta').value));
+          if (!Number.isFinite(pctDelta) || pctDelta <= 0) {
+            statusEl.textContent = '雙詞條模式請同時填入「攻擊傷害%變化 Y」（大於 0）。';
+            statusEl.className = 'text-[11px] font-mono text-rose-400';
+            return;
+          }
+          const sign = after < before ? -1 : 1;
+          const xs = sign * delta;
+          const ys = sign * (pctDelta / 100);
+          const a = xs, b = before - after + xs * ys, c = before * ys;
+          const disc = b * b - 4 * a * c;
+          if (disc < 0) {
+            statusEl.textContent = '無實數解：請確認白字與兩個詞條數值沒有填錯。';
+            statusEl.className = 'text-[11px] font-mono text-rose-400';
+            return;
+          }
+          const sqrtD = Math.sqrt(disc);
+          const rawRoots = disc === 0 ? [-b / (2 * a)] : [(-b + sqrtD) / (2 * a), (-b - sqrtD) / (2 * a)];
+          const validRoots = [];
+          rawRoots.forEach((m) => {
+            if (!Number.isFinite(m) || m < 1) return;
+            const flat = before / m;
+            if (sign === -1 && (m + ys < 0.99 || flat <= delta)) return;
+            if (!validRoots.some((r) => Math.abs(r.m - m) < 0.001)) {
+              validRoots.push({ m, bucketPct: (m - 1) * 100, flat });
+            }
+          });
+          validRoots.sort((r1, r2) => r2.m - r1.m);
+          if (!validRoots.length) {
+            statusEl.textContent = '計算出的解不合理，請確認前後白字方向是否正確。';
+            statusEl.className = 'text-[11px] font-mono text-rose-400';
+            return;
+          }
+          const applyRoot = (r, label) => {
+            $('mAtkBucketBase').value = r.bucketPct.toFixed(1);
+            updateMage();
+            statusEl.textContent = `已套用${label}：總攻擊傷害加成 ${r.bucketPct.toFixed(1)}%（×${r.m.toFixed(3)}）｜基礎固定攻擊 ≈ ${fmtNum(r.flat, 0)}`;
+            statusEl.className = 'text-[11px] font-mono text-emerald-400';
+            showToast(`已套用法師總攻擊傷害加成 ${r.bucketPct.toFixed(1)}%`);
+          };
+          if (validRoots.length === 1) {
+            applyRoot(validRoots[0], '唯一合理解');
+          } else {
+            applyRoot(validRoots[0], '候選解 1');
+            statusEl.textContent = `解出 ${validRoots.length} 組候選解（已暫套用解 1），請點擊下方按鈕切換確認：`;
+            statusEl.className = 'text-[11px] font-mono text-amber-300';
+            rootsEl.innerHTML = validRoots.map((r, idx) =>
+              `<button type="button" data-mroot-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-surface-950 hover:bg-amber-500/20 border border-amber-500/45 text-[11px] font-mono text-amber-100 transition">套用解 ${idx + 1}：${r.bucketPct.toFixed(1)}% (基礎 ${fmtNum(r.flat, 0)})</button>`
+            ).join('');
+            rootsEl.classList.remove('hidden');
+            rootsEl.querySelectorAll('button[data-mroot-idx]').forEach((btn) => {
+              btn.addEventListener('click', () => applyRoot(validRoots[Number(btn.dataset.mrootIdx)], `候選解 ${Number(btn.dataset.mrootIdx) + 1}`));
+            });
+          }
+          return;
+        }
+
+        let mult, flatBase, bucketPct;
+        if (mode === 'flat') {
+          mult = diff / delta;
+          bucketPct = (mult - 1) * 100;
+          flatBase = before / mult;
+        } else {
+          flatBase = diff / (delta / 100);
+          mult = before / flatBase;
+          bucketPct = (mult - 1) * 100;
+        }
+        if (!Number.isFinite(bucketPct) || bucketPct < 0) {
+          statusEl.textContent = '反推結果異常，若測試裝備同時含兩種攻擊詞條請改選「同時改兩種 (主武器)」。';
+          statusEl.className = 'text-[11px] font-mono text-rose-400';
+          return;
+        }
+        $('mAtkBucketBase').value = bucketPct.toFixed(1);
+        updateMage();
+        statusEl.textContent = `已套用：總攻擊傷害加成 ${bucketPct.toFixed(1)}%（×${mult.toFixed(3)}）｜基礎固定攻擊 ≈ ${fmtNum(flatBase, 0)}`;
+        statusEl.className = 'text-[11px] font-mono text-emerald-400';
+        showToast(`已反推並套用法師總攻擊傷害加成 ${bucketPct.toFixed(1)}%`);
+      });
+    }
+
+    // Auto-restore Mage build if ?ms=... URL param is present
+    try {
+      const msParam = new URLSearchParams(window.location.search).get('ms');
+      if (msParam && applyMageCodeValue(msParam, true)) {
+        switchMainTab('mage');
+      }
+    } catch (_) {}
   </script>
 </body>
 </html>
