@@ -1138,6 +1138,7 @@
                   <option value="6">Lv.6* (395%)</option><option value="7">Lv.7* (420%)</option><option value="8">Lv.8* (445%)</option><option value="9">Lv.9* (470%)</option><option value="10">Lv.10* (495%)</option>
                 </select>
                 <div id="mSkFireballInfo" class="text-[11px] font-mono text-zinc-400">週期 --s · 施法佔比 --%</div>
+                <div id="mSkFireballHit" class="text-[11px] font-mono text-zinc-300">單發 白字 -- ｜ 黃字 --</div>
                 <div id="mSkFireballDps" class="text-xs font-mono text-emerald-400">DPS: -- → --</div>
               </div>
 
@@ -1155,6 +1156,7 @@
                   <option value="6">Lv.6* (210%)</option><option value="7">Lv.7* (222%)</option><option value="8">Lv.8* (234%)</option><option value="9">Lv.9* (246%)</option><option value="10">Lv.10* (258%)</option>
                 </select>
                 <div id="mSkIceOrbInfo" class="text-[11px] font-mono text-zinc-400">週期 --s · 施法佔比 --%</div>
+                <div id="mSkIceOrbHit" class="text-[11px] font-mono text-zinc-300">單發 白字 -- ｜ 黃字 --</div>
                 <div id="mSkIceOrbDps" class="text-xs font-mono text-sky-300">DPS: -- → --</div>
               </div>
 
@@ -1178,6 +1180,7 @@
                   </label>
                 </div>
                 <div id="mSkLightningInfo" class="text-[11px] font-mono text-zinc-400">週期 --s · 施法佔比 --%</div>
+                <div id="mSkLightningHit" class="text-[11px] font-mono text-zinc-300">單發 白字 -- ｜ 黃字 --</div>
                 <div id="mSkLightningDps" class="text-xs font-mono text-yellow-300">未啟用</div>
               </div>
 
@@ -1201,6 +1204,7 @@
                   </label>
                 </div>
                 <div id="mSkHydraInfo" class="text-[11px] font-mono text-zinc-400">覆蓋率 --% · 2球/秒 · 施法佔比 --%</div>
+                <div id="mSkHydraHit" class="text-[11px] font-mono text-zinc-300">單發 白字 -- ｜ 黃字 --</div>
                 <div id="mSkHydraDps" class="text-xs font-mono text-rose-300">DPS: -- → --</div>
               </div>
 
@@ -1224,6 +1228,7 @@
                   </label>
                 </div>
                 <div id="mSkBlizzardInfo" class="text-[11px] font-mono text-zinc-400">週期 --s · 施法佔比 --%</div>
+                <div id="mSkBlizzardHit" class="text-[11px] font-mono text-zinc-300">單發 白字 -- ｜ 黃字 --</div>
                 <div id="mSkBlizzardDps" class="text-xs font-mono text-cyan-300">未啟用</div>
               </div>
 
@@ -1241,6 +1246,7 @@
                   <option value="6">Lv.6* (775%)</option><option value="7">Lv.7* (820%)</option><option value="8">Lv.8* (865%)</option><option value="9">Lv.9* (910%)</option><option value="10">Lv.10* (955%)</option>
                 </select>
                 <div id="mSkMeteorInfo" class="text-[11px] font-mono text-zinc-400">週期 --s · 施法佔比 --%</div>
+                <div id="mSkMeteorHit" class="text-[11px] font-mono text-zinc-300">單發 白字 -- ｜ 黃字 --</div>
                 <div id="mSkMeteorDps" class="text-xs font-mono text-red-300">DPS: -- → --</div>
               </div>
             </div>
@@ -4003,12 +4009,12 @@
         finalAtk, finalAs, castSpeed, cappedCdr, finalCrPct, finalCdPct, curBaseCr, curCritCoeffPct,
         fireMult, coldMult, lightMult, projMult, aoeMult, summonMult,
         basicHitNonCrit, basicHitCrit, basicUptime, basicDps,
-        fbOn, fbCastTime, fbCycle, fbCastShare, fbHitCrit, fbDps,
-        ioOn, ioCastTime, ioCycle, ioCastShare, ioTickCrit, ioDps,
-        ltOn, ltCastTime, ltCycle, ltCastShare, ltHitCrit, ltDps, hasLtHalfCd,
-        hyOn, hyCastTime, hyCycle, hyCastShare, hyUptime, hyRate, hyBallCrit, hyDps,
-        bzOn, bzCastTime, bzCycle, bzCastShare, bzTicks, bzTickCrit, bzDps,
-        mtOn, mtCastTime, mtCycle, mtCastShare, mtHitCrit, mtDps,
+        fbOn, fbCastTime, fbCycle, fbCastShare, fbHitNonCrit, fbHitCrit, fbDps,
+        ioOn, ioCastTime, ioCycle, ioCastShare, ioTickNonCrit, ioTickCrit, ioDps,
+        ltOn, ltCastTime, ltCycle, ltCastShare, ltHitNonCrit, ltHitCrit, ltDps, hasLtHalfCd,
+        hyOn, hyCastTime, hyCycle, hyCastShare, hyUptime, hyRate, hyBallNonCrit, hyBallCrit, hyDps,
+        bzOn, bzCastTime, bzCycle, bzCastShare, bzTicks, bzTickNonCrit, bzTickCrit, bzDps,
+        mtOn, mtCastTime, mtCycle, mtCastShare, mtHitNonCrit, mtHitCrit, mtDps,
         skillDps, totalDps,
       };
     }
@@ -4047,6 +4053,20 @@
       $('mKpiBasicCrit').textContent = fmtNum(after.basicHitCrit, 0);
       $('mKpiBasicDiff').textContent = `原 ${fmtNum(base.basicHitCrit, 0)} (${pctChange(base.basicHitCrit, after.basicHitCrit)})`;
       $('mKpiBasicDiff').className = `text-xs font-mono mt-1 ${after.basicHitCrit >= base.basicHitCrit ? 'text-emerald-400' : 'text-rose-400'}`;
+
+      const fmtHitPair = (label, bNC, aNC, bC, aC) => {
+        const ncChanged = Math.abs(aNC - bNC) >= 1;
+        const cChanged = Math.abs(aC - bC) >= 1;
+        const ncStr = ncChanged ? `${fmtNum(bNC, 0)} → ${fmtNum(aNC, 0)}` : fmtNum(aNC, 0);
+        const cStr = cChanged ? `${fmtNum(bC, 0)} → ${fmtNum(aC, 0)}` : fmtNum(aC, 0);
+        return `${label} 白字 <span class="text-zinc-100">${ncStr}</span> ｜ 黃字 <span class="text-amber-300 font-semibold">${cStr}</span>`;
+      };
+      if ($('mSkFireballHit')) $('mSkFireballHit').innerHTML = fmtHitPair('單發', base.fbHitNonCrit, after.fbHitNonCrit, base.fbHitCrit, after.fbHitCrit);
+      if ($('mSkIceOrbHit')) $('mSkIceOrbHit').innerHTML = fmtHitPair('單發', base.ioTickNonCrit, after.ioTickNonCrit, base.ioTickCrit, after.ioTickCrit);
+      if ($('mSkLightningHit')) $('mSkLightningHit').innerHTML = fmtHitPair('單發', base.ltHitNonCrit, after.ltHitNonCrit, base.ltHitCrit, after.ltHitCrit);
+      if ($('mSkHydraHit')) $('mSkHydraHit').innerHTML = fmtHitPair('單球', base.hyBallNonCrit, after.hyBallNonCrit, base.hyBallCrit, after.hyBallCrit);
+      if ($('mSkBlizzardHit')) $('mSkBlizzardHit').innerHTML = fmtHitPair('單跳', base.bzTickNonCrit, after.bzTickNonCrit, base.bzTickCrit, after.bzTickCrit);
+      if ($('mSkMeteorHit')) $('mSkMeteorHit').innerHTML = fmtHitPair('單發', base.mtHitNonCrit, after.mtHitNonCrit, base.mtHitCrit, after.mtHitCrit);
 
       $('mSkFireballInfo').textContent = `週期 ${base.fbCycle.toFixed(2)}s (施法 ${base.fbCastTime.toFixed(2)}s · 佔 ${(base.fbCastShare * 100).toFixed(1)}%)`;
       $('mSkFireballDps').textContent = base.fbOn ? `DPS: ${fmtNum(base.fbDps, 0)} → ${fmtNum(after.fbDps, 0)} (${pctChange(base.fbDps, after.fbDps)})` : '未啟用';
