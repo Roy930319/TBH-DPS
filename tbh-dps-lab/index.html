@@ -267,7 +267,7 @@
             <!-- Default-Open Reverse-Calculation Mini Tool -->
             <div id="atkCalibPanel" class="pt-2.5 border-t border-amber-500/25 space-y-2">
               <div class="text-[11px] text-amber-100/90">
-                不用自己加總全身裝備！隨便穿／脫「單一件」含固定攻擊或攻擊+%的裝備，填入前後白字就能自動反推最準數值：
+                不用自己加總全身裝備！隨便穿／脫「單一件」含固定攻擊或攻擊+%的裝備，填入前後攻擊傷害就能自動反推最準數值：
               </div>
               <div class="flex flex-wrap items-end gap-2 text-[11px]">
                 <label class="text-zinc-300 space-y-1">
@@ -279,11 +279,11 @@
                   </select>
                 </label>
                 <label class="text-zinc-300 space-y-1">
-                  <span>原本白字</span>
+                  <span>原本攻擊傷害</span>
                   <input id="atkCalibBefore" type="number" step="1" placeholder="例：18956" class="block w-24 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-xs text-zinc-100 text-right focus:outline-none focus:border-amber-400" />
                 </label>
                 <label class="text-zinc-300 space-y-1">
-                  <span>換裝後白字</span>
+                  <span>換裝後攻擊傷害</span>
                   <input id="atkCalibAfter" type="number" step="1" placeholder="例：23754" class="block w-24 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-xs text-zinc-100 text-right focus:outline-none focus:border-amber-400" />
                 </label>
                 <label class="text-zinc-300 space-y-1">
@@ -1077,7 +1077,7 @@
 
               <div id="mAtkCalibPanel" class="pt-2.5 border-t border-amber-500/25 space-y-2">
                 <div class="text-[11px] text-amber-100/90">
-                  不用自己加總全身裝備！隨便穿／脫「單一件」含固定攻擊或攻擊+%的裝備，填入前後白字就能自動反推最準數值：
+                  不用自己加總全身裝備！隨便穿／脫「單一件」含固定攻擊或攻擊+%的裝備，填入前後攻擊傷害就能自動反推最準數值：
                 </div>
                 <div class="flex flex-wrap items-end gap-2 text-[11px]">
                   <label class="text-zinc-300 space-y-1">
@@ -1089,11 +1089,11 @@
                     </select>
                   </label>
                   <label class="text-zinc-300 space-y-1">
-                    <span>原本白字</span>
+                    <span>原本攻擊傷害</span>
                     <input id="mAtkCalibBefore" type="number" step="1" placeholder="例：10000" class="block w-24 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-xs text-zinc-100 text-right focus:outline-none focus:border-amber-400" />
                   </label>
                   <label class="text-zinc-300 space-y-1">
-                    <span>換裝後白字</span>
+                    <span>換裝後攻擊傷害</span>
                     <input id="mAtkCalibAfter" type="number" step="1" placeholder="例：15000" class="block w-24 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-xs text-zinc-100 text-right focus:outline-none focus:border-amber-400" />
                   </label>
                   <label class="text-zinc-300 space-y-1">
@@ -1303,7 +1303,10 @@
               <div id="mOldGearCard" tabindex="0" class="rounded-xl bg-surface-850 border border-surface-700/80 p-3.5 space-y-2.5 focus:outline-none focus:border-sky-500/60 transition">
                 <div class="flex items-center justify-between gap-2">
                   <span id="mOldGearTitle" class="text-xs font-semibold text-zinc-300 break-words">舊裝備 (Before)</span>
-                  <span class="px-1.5 py-0.5 rounded bg-surface-700 text-[10px] text-zinc-300 shrink-0">Before</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="mBtnClearOldGear" type="button" class="px-1.5 py-0.5 rounded bg-surface-800 hover:bg-rose-500/20 border border-surface-700 text-[10px] text-zinc-400 hover:text-rose-200 transition">清空</button>
+                    <span class="px-1.5 py-0.5 rounded bg-surface-700 text-[10px] text-zinc-300">Before</span>
+                  </div>
                 </div>
                 <div id="mOldImgDrop" class="rounded-lg border border-dashed border-surface-700 hover:border-sky-500/60 bg-surface-950/70 px-2.5 py-2 flex items-center justify-between gap-2 transition cursor-pointer">
                   <div id="mOldImgStatus" class="text-[11px] text-sky-300 break-words leading-snug">📷 拖曳 / 貼上「法師舊裝備」截圖辨識</div>
@@ -1322,9 +1325,6 @@
                   <label class="text-zinc-400 space-y-0.5">暴擊機率 +% <input id="mOldCr" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
                   <label class="text-zinc-400 space-y-0.5">暴擊乘數 +% <input id="mOldCrMult" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
                   <label class="text-zinc-400 space-y-0.5">暴擊傷害 +% <input id="mOldCd" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
-                  <label class="text-orange-300 space-y-0.5">火焰傷害 +% <input id="mOldFire" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
-                  <label class="text-sky-300 space-y-0.5">冰冷傷害 +% <input id="mOldCold" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
-                  <label class="text-yellow-300 space-y-0.5">雷電傷害 +% <input id="mOldLight" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
                   <label class="text-zinc-400 space-y-0.5">投射物傷害 +% <input id="mOldProj" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
                   <label class="text-zinc-400 space-y-0.5">範圍傷害 +% <input id="mOldAoe" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
                   <label class="text-rose-300 space-y-0.5">召喚物傷害 +% <input id="mOldSummon" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-zinc-100" /></label>
@@ -1338,13 +1338,82 @@
                   <input id="mOldHydraFast" type="checkbox" class="rounded accent-rose-400" />
                   <span>獨特效果：烈焰九頭蛇射速 ×3（6球/秒）</span>
                 </label>
+              <div class="pt-2 border-t border-surface-700/70 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-medium text-pink-300">銘文槽 1</span>
+                  <span id="mOldIns1ValLabel" class="text-[11px] font-mono text-zinc-400">無銘文</span>
+                </div>
+                <select id="mOldIns1Type" class="w-full px-2 py-1.5 rounded-lg bg-surface-950 border-surface-700 focus:border-pink-500/60 border text-xs text-zinc-100 focus:outline-none"></select>
+                <div id="mOldIns1Controls" class="hidden space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <input id="mOldIns1Slider" type="range" class="flex-1 accent-pink-500" />
+                    <input id="mOldIns1Val" type="number" step="0.1" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 focus:border-pink-500/60 font-mono text-xs text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button type="button" id="mOldIns1Min" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px]">最低</button>
+                    <button type="button" id="mOldIns1Mid" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px]">中值</button>
+                    <button type="button" id="mOldIns1Max" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px] text-pink-200">頂值</button>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-surface-700/70 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-medium text-pink-300">銘文槽 2</span>
+                  <span id="mOldIns2ValLabel" class="text-[11px] font-mono text-zinc-400">無銘文</span>
+                </div>
+                <select id="mOldIns2Type" class="w-full px-2 py-1.5 rounded-lg bg-surface-950 border-surface-700 focus:border-pink-500/60 border text-xs text-zinc-100 focus:outline-none"></select>
+                <div id="mOldIns2Controls" class="hidden space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <input id="mOldIns2Slider" type="range" class="flex-1 accent-pink-500" />
+                    <input id="mOldIns2Val" type="number" step="0.1" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 focus:border-pink-500/60 font-mono text-xs text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button type="button" id="mOldIns2Min" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px]">最低</button>
+                    <button type="button" id="mOldIns2Mid" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px]">中值</button>
+                    <button type="button" id="mOldIns2Max" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px] text-pink-200">頂值</button>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-surface-700/70 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-medium text-zinc-300">裝飾 / 雕刻詞條</span>
+                  <div class="flex items-center gap-2">
+                    <button id="mOldBtnAddCust" type="button" class="px-2 py-0.5 rounded border border-surface-700 bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px] font-medium transition">+ 新增詞條</button>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <div id="mOldCustRow1" class="flex items-center gap-1.5">
+                    <select id="mOldCust1Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] text-zinc-100 focus:outline-none"></select>
+                    <input id="mOldCust1Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-[11px] text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                  <div id="mOldCustRow2" class="flex items-center gap-1.5">
+                    <select id="mOldCust2Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] text-zinc-100 focus:outline-none"></select>
+                    <input id="mOldCust2Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-[11px] text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                  <div id="mOldCustRow3" class="flex items-center gap-1.5">
+                    <select id="mOldCust3Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] text-zinc-100 focus:outline-none"></select>
+                    <input id="mOldCust3Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-[11px] text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                  <div id="mOldCustRow4" class="flex items-center gap-1.5">
+                    <select id="mOldCust4Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] text-zinc-100 focus:outline-none"></select>
+                    <input id="mOldCust4Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-[11px] text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                  <div id="mOldCustRow5" class="flex items-center gap-1.5 hidden">
+                    <select id="mOldCust5Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-surface-700 text-[11px] text-zinc-100 focus:outline-none"></select>
+                    <input id="mOldCust5Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-surface-700 font-mono text-[11px] text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                </div>
+              </div>
               </div>
 
               <!-- Mage New Gear -->
               <div id="mNewGearCard" tabindex="0" class="rounded-xl bg-surface-850 border border-purple-500/40 p-3.5 space-y-2.5 focus:outline-none focus:border-purple-400 transition">
                 <div class="flex items-center justify-between gap-2">
                   <span id="mNewGearTitle" class="text-xs font-semibold text-purple-200 break-words">新裝備 (After)</span>
-                  <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-[10px] text-purple-200 shrink-0">After</span>
+                  <div class="flex items-center gap-1.5 shrink-0">
+                    <button id="mBtnClearNewGear" type="button" class="px-1.5 py-0.5 rounded bg-surface-800 hover:bg-rose-500/20 border border-purple-500/35 text-[10px] text-purple-200/80 hover:text-rose-200 transition">清空</button>
+                    <span class="px-1.5 py-0.5 rounded bg-purple-500/20 text-[10px] text-purple-200">After</span>
+                  </div>
                 </div>
                 <div id="mNewImgDrop" class="rounded-lg border border-dashed border-purple-500/45 hover:border-purple-400 bg-surface-950/70 px-2.5 py-2 flex items-center justify-between gap-2 transition cursor-pointer">
                   <div id="mNewImgStatus" class="text-[11px] text-purple-200 break-words leading-snug">📷 拖曳 / 貼上「法師新裝備」截圖辨識</div>
@@ -1363,9 +1432,6 @@
                   <label class="text-zinc-400 space-y-0.5">暴擊機率 +% <input id="mNewCr" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
                   <label class="text-zinc-400 space-y-0.5">暴擊乘數 +% <input id="mNewCrMult" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
                   <label class="text-zinc-400 space-y-0.5">暴擊傷害 +% <input id="mNewCd" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
-                  <label class="text-orange-300 space-y-0.5">火焰傷害 +% <input id="mNewFire" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
-                  <label class="text-sky-300 space-y-0.5">冰冷傷害 +% <input id="mNewCold" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
-                  <label class="text-yellow-300 space-y-0.5">雷電傷害 +% <input id="mNewLight" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
                   <label class="text-zinc-400 space-y-0.5">投射物傷害 +% <input id="mNewProj" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
                   <label class="text-zinc-400 space-y-0.5">範圍傷害 +% <input id="mNewAoe" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
                   <label class="text-rose-300 space-y-0.5">召喚物傷害 +% <input id="mNewSummon" type="number" step="0.1" value="0" class="w-full px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-zinc-100" /></label>
@@ -1379,6 +1445,76 @@
                   <input id="mNewHydraFast" type="checkbox" class="rounded accent-rose-400" />
                   <span>獨特效果：烈焰九頭蛇射速 ×3（6球/秒）</span>
                 </label>
+              <div class="pt-2 border-t border-surface-700/70 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-medium text-pink-300">銘文槽 1 (模擬附魔)</span>
+                  <span id="mNewIns1ValLabel" class="text-[11px] font-mono text-zinc-400">無銘文</span>
+                </div>
+                <select id="mNewIns1Type" class="w-full px-2 py-1.5 rounded-lg bg-surface-950 border-purple-500/40 focus:border-pink-400 border text-xs text-zinc-100 focus:outline-none"></select>
+                <div id="mNewIns1Controls" class="hidden space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <input id="mNewIns1Slider" type="range" class="flex-1 accent-pink-500" />
+                    <input id="mNewIns1Val" type="number" step="0.1" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/40 focus:border-pink-400 font-mono text-xs text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button type="button" id="mNewIns1Min" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px]">最低</button>
+                    <button type="button" id="mNewIns1Mid" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px]">中值</button>
+                    <button type="button" id="mNewIns1Max" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px] text-pink-200">頂值</button>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-surface-700/70 space-y-1.5">
+                <div class="flex items-center justify-between">
+                  <span class="text-[11px] font-medium text-pink-300">銘文槽 2</span>
+                  <span id="mNewIns2ValLabel" class="text-[11px] font-mono text-zinc-400">無銘文</span>
+                </div>
+                <select id="mNewIns2Type" class="w-full px-2 py-1.5 rounded-lg bg-surface-950 border-purple-500/40 focus:border-pink-400 border text-xs text-zinc-100 focus:outline-none"></select>
+                <div id="mNewIns2Controls" class="hidden space-y-1.5">
+                  <div class="flex items-center gap-2">
+                    <input id="mNewIns2Slider" type="range" class="flex-1 accent-pink-500" />
+                    <input id="mNewIns2Val" type="number" step="0.1" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/40 focus:border-pink-400 font-mono text-xs text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                  <div class="flex gap-1.5">
+                    <button type="button" id="mNewIns2Min" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px]">最低</button>
+                    <button type="button" id="mNewIns2Mid" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px]">中值</button>
+                    <button type="button" id="mNewIns2Max" class="flex-1 py-0.5 rounded bg-surface-800 hover:bg-surface-700 text-zinc-300 text-[10px] text-pink-200">頂值</button>
+                  </div>
+                </div>
+              </div>
+              <div class="pt-2 border-t border-surface-700/70 space-y-1.5">
+                <div class="flex items-center justify-between gap-2">
+                  <span class="text-[11px] font-medium text-zinc-300">裝飾 / 雕刻詞條</span>
+                  <div class="flex items-center gap-2">
+                    <label class="inline-flex items-center gap-1 text-[10px] text-zinc-300 cursor-pointer select-none">
+                      <input id="mSyncCustomAffixes" type="checkbox" class="rounded accent-purple-500" />
+                      <span>同步左邊</span>
+                    </label>
+                    <button id="mNewBtnAddCust" type="button" class="px-2 py-0.5 rounded border border-purple-500/40 bg-purple-500/15 hover:bg-purple-500/25 text-purple-200 text-[10px] font-medium transition">+ 新增</button>
+                  </div>
+                </div>
+                <div class="space-y-1.5">
+                  <div id="mNewCustRow1" class="flex items-center gap-1.5">
+                    <select id="mNewCust1Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-purple-500/35 text-[11px] text-zinc-100 focus:outline-none"></select>
+                    <input id="mNewCust1Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-[11px] text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                  <div id="mNewCustRow2" class="flex items-center gap-1.5">
+                    <select id="mNewCust2Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-purple-500/35 text-[11px] text-zinc-100 focus:outline-none"></select>
+                    <input id="mNewCust2Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-[11px] text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                  <div id="mNewCustRow3" class="flex items-center gap-1.5">
+                    <select id="mNewCust3Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-purple-500/35 text-[11px] text-zinc-100 focus:outline-none"></select>
+                    <input id="mNewCust3Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-[11px] text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                  <div id="mNewCustRow4" class="flex items-center gap-1.5">
+                    <select id="mNewCust4Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-purple-500/35 text-[11px] text-zinc-100 focus:outline-none"></select>
+                    <input id="mNewCust4Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-[11px] text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                  <div id="mNewCustRow5" class="flex items-center gap-1.5 hidden">
+                    <select id="mNewCust5Type" class="flex-1 min-w-0 px-2 py-1 rounded bg-surface-950 border border-purple-500/35 text-[11px] text-zinc-100 focus:outline-none"></select>
+                    <input id="mNewCust5Val" type="number" step="0.1" value="0" class="w-20 px-2 py-1 rounded bg-surface-950 border border-purple-500/35 font-mono text-[11px] text-zinc-100 text-right focus:outline-none" />
+                  </div>
+                </div>
+              </div>
               </div>
             </div>
           </section>
@@ -2305,13 +2441,13 @@
         rootsEl.innerHTML = '';
 
         if (!Number.isFinite(before) || before <= 0 || !Number.isFinite(after) || after < 0 || !Number.isFinite(delta) || delta <= 0) {
-          statusEl.textContent = '請填入有效的「原本白字」、「換裝後白字」與大於 0 的詞條變化量。';
+          statusEl.textContent = '請填入有效的「原本攻擊傷害」、「換裝後攻擊傷害」與大於 0 的詞條變化量。';
           statusEl.className = 'text-[11px] font-mono text-rose-400';
           return;
         }
         const diff = Math.abs(after - before);
         if (diff === 0) {
-          statusEl.textContent = '原本與換裝後白字相同，無法反推。';
+          statusEl.textContent = '原本與換裝後攻擊傷害相同，無法反推。';
           statusEl.className = 'text-[11px] font-mono text-rose-400';
           return;
         }
@@ -2333,7 +2469,7 @@
           const c = before * ys;
           const disc = b * b - 4 * a * c;
           if (disc < 0) {
-            statusEl.textContent = '無實數解（判別式小於 0）：請確認白字與兩個詞條數值沒有填錯。';
+            statusEl.textContent = '無實數解（判別式小於 0）：請確認攻擊傷害與兩個詞條數值沒有填錯。';
             statusEl.className = 'text-[11px] font-mono text-rose-400';
             return;
           }
@@ -2351,7 +2487,7 @@
           validRoots.sort((r1, r2) => r2.m - r1.m);
 
           if (validRoots.length === 0) {
-            statusEl.textContent = '計算出的解不合理（負數或低於裝備數值），請確認前後白字方向是否正確。';
+            statusEl.textContent = '計算出的解不合理（負數或低於裝備數值），請確認前後攻擊傷害方向是否正確。';
             statusEl.className = 'text-[11px] font-mono text-rose-400';
             return;
           }
@@ -3597,8 +3733,8 @@
       mCrTotal: 50, mCdTotal: 300, mFirePct: 300, mColdPct: 100, mLightPct: 100,
       mProjPct: 150, mAoePct: 150, mSummonPct: 0, mDurPct: 0, mCrBase: 8.0, mAtkBucketBase: 70,
       mSkBlizzardSec: 6,
-      mOldAtk: 0, mOldAtkAdd: 0, mOldCastAdd: 0, mOldCastMult: 0, mOldCdr: 0, mOldAs: 0, mOldCr: 0, mOldCrMult: 0, mOldCd: 0, mOldFire: 0, mOldCold: 0, mOldLight: 0, mOldProj: 0, mOldAoe: 0, mOldSummon: 0, mOldDur: 0,
-      mNewAtk: 0, mNewAtkAdd: 0, mNewCastAdd: 0, mNewCastMult: 0, mNewCdr: 0, mNewAs: 0, mNewCr: 0, mNewCrMult: 0, mNewCd: 0, mNewFire: 0, mNewCold: 0, mNewLight: 0, mNewProj: 0, mNewAoe: 0, mNewSummon: 0, mNewDur: 0,
+      mOldAtk: 0, mOldAtkAdd: 0, mOldCastAdd: 0, mOldCastMult: 0, mOldCdr: 0, mOldAs: 0, mOldCr: 0, mOldCrMult: 0, mOldCd: 0, mOldProj: 0, mOldAoe: 0, mOldSummon: 0, mOldDur: 0,
+      mNewAtk: 0, mNewAtkAdd: 0, mNewCastAdd: 0, mNewCastMult: 0, mNewCdr: 0, mNewAs: 0, mNewCr: 0, mNewCrMult: 0, mNewCd: 0, mNewProj: 0, mNewAoe: 0, mNewSummon: 0, mNewDur: 0,
     };
 
     const FIREBALL_PCT  = [0, 2.70, 2.95, 3.20, 3.45, 3.70, 3.95, 4.20, 4.45, 4.70, 4.95];
@@ -3609,8 +3745,77 @@
     const BLIZZARD_PCT  = [0, 0.50, 0.66, 0.82, 0.98, 1.14, 1.30, 1.46, 1.62, 1.78, 1.94];
     const METEOR_PCT    = [0, 5.50, 5.95, 6.40, 6.85, 7.30, 7.75, 8.20, 8.65, 9.10, 9.55];
 
+    // Mage DPS-only Inscription Pool (clean names, unrestricted manual values)
+    const MAGE_INSCRIPTIONS = [
+      { id: 'none', label: '無銘文', stat: null, min: 0, max: 0, unit: '', step: 1 },
+      { id: 'atk', label: '固定攻擊傷害', stat: 'atk', min: 1, max: 650, unit: '', step: 1 },
+      { id: 'atkAdd', label: '攻擊傷害 (%)', stat: 'atkAdd', min: 5, max: 150, unit: '%', step: 1 },
+      { id: 'castAdd', label: '施法速度 (%)', stat: 'castAdd', min: 8, max: 50, unit: '%', step: 1 },
+      { id: 'cdr', label: '冷卻縮減 (%)', stat: 'cdr', min: 8.5, max: 16.0, unit: '%', step: 0.1 },
+      { id: 'as', label: '攻擊速度 (%)', stat: 'as', min: 4, max: 25, unit: '%', step: 1 },
+      { id: 'crMult', label: '暴擊機率乘數 (%)', stat: 'crMult', min: 35, max: 60, unit: '%', step: 1 },
+      { id: 'cd', label: '暴擊傷害 (%)', stat: 'cd', min: 40, max: 150, unit: '%', step: 1 },
+      { id: 'fire', label: '火焰傷害 (%)', stat: 'fire', min: 10, max: 100, unit: '%', step: 1 },
+      { id: 'cold', label: '冰冷傷害 (%)', stat: 'cold', min: 10, max: 100, unit: '%', step: 1 },
+      { id: 'light', label: '閃電傷害 (%)', stat: 'light', min: 10, max: 100, unit: '%', step: 1 },
+      { id: 'proj', label: '投射物傷害 (%)', stat: 'proj', min: 60, max: 130, unit: '%', step: 1 },
+      { id: 'aoe', label: '範圍傷害 (%)', stat: 'aoe', min: 60, max: 130, unit: '%', step: 1 },
+      { id: 'summon', label: '召喚物傷害 (%)', stat: 'summon', min: 60, max: 130, unit: '%', step: 1 },
+      { id: 'dur', label: '技能持續時間 (%)', stat: 'dur', min: 22, max: 50, unit: '%', step: 1 },
+    ];
+
+    const MAGE_CUSTOM_TYPES = [
+      { id: 'none', label: '選擇自訂詞條...', stat: null },
+      { id: 'atk', label: '攻擊傷害 +', stat: 'atk' },
+      { id: 'atkAdd', label: '攻擊傷害 +%', stat: 'atkAdd' },
+      { id: 'castAdd', label: '施法速度 +%', stat: 'castAdd' },
+      { id: 'castMult', label: '武器施速乘算 +%', stat: 'castMult' },
+      { id: 'cdr', label: '冷卻縮減 +%', stat: 'cdr' },
+      { id: 'as', label: '攻擊速度 +%', stat: 'as' },
+      { id: 'cr', label: '暴擊機率 +%', stat: 'cr' },
+      { id: 'crMult', label: '暴擊機率乘數 +%', stat: 'crMult' },
+      { id: 'cd', label: '暴擊傷害 +%', stat: 'cd' },
+      { id: 'fire', label: '火焰傷害 +%', stat: 'fire' },
+      { id: 'cold', label: '冰冷傷害 +%', stat: 'cold' },
+      { id: 'light', label: '閃電傷害 +%', stat: 'light' },
+      { id: 'proj', label: '投射物傷害 +%', stat: 'proj' },
+      { id: 'aoe', label: '範圍傷害 +%', stat: 'aoe' },
+      { id: 'summon', label: '召喚物傷害 +%', stat: 'summon' },
+      { id: 'dur', label: '技能持續時間 +%', stat: 'dur' },
+    ];
+
+    function getMageInsById(id) {
+      return MAGE_INSCRIPTIONS.find((x) => x.id === id) || MAGE_INSCRIPTIONS[0];
+    }
+
+    function syncMageInsUi(key) {
+      const typeEl = $(key + 'Type');
+      if (!typeEl) return;
+      const ins = getMageInsById(typeEl.value);
+      const ctrl = $(key + 'Controls');
+      const lbl = $(key + 'ValLabel');
+      const slider = $(key + 'Slider');
+      const valEl = $(key + 'Val');
+      if (ins.id === 'none') {
+        ctrl.classList.add('hidden');
+        lbl.textContent = '無銘文';
+        return;
+      }
+      ctrl.classList.remove('hidden');
+      slider.min = ins.min;
+      slider.max = ins.max;
+      slider.step = ins.step;
+      let v = parseFloat(valEl.value);
+      if (!Number.isFinite(v)) {
+        v = Number(((ins.min + ins.max) / 2).toFixed(ins.step < 1 ? 1 : 0));
+      }
+      slider.value = Math.min(ins.max, Math.max(ins.min, v));
+      valEl.value = v;
+      lbl.textContent = `+${v}${ins.unit}`;
+    }
+
     function readMageGear(prefix) {
-      return {
+      const g = {
         atk: num(prefix + 'Atk'),
         atkAdd: num(prefix + 'AtkAdd'),
         castAdd: num(prefix + 'CastAdd'),
@@ -3620,9 +3825,9 @@
         cr: num(prefix + 'Cr'),
         crMult: num(prefix + 'CrMult'),
         cd: num(prefix + 'Cd'),
-        fire: num(prefix + 'Fire'),
-        cold: num(prefix + 'Cold'),
-        light: num(prefix + 'Light'),
+        fire: 0,
+        cold: 0,
+        light: 0,
         proj: num(prefix + 'Proj'),
         aoe: num(prefix + 'Aoe'),
         summon: num(prefix + 'Summon'),
@@ -3630,6 +3835,19 @@
         ltHalfCd: Boolean($(prefix + 'LtHalfCd') && $(prefix + 'LtHalfCd').checked),
         hydraFast: Boolean($(prefix + 'HydraFast') && $(prefix + 'HydraFast').checked),
       };
+      [1, 2].forEach((slot) => {
+        const key = `${prefix}Ins${slot}`;
+        if (!$(key + 'Type')) return;
+        const ins = getMageInsById($(key + 'Type').value);
+        if (ins.stat) g[ins.stat] += num(key + 'Val');
+      });
+      [1, 2, 3, 4, 5].forEach((n) => {
+        const typeEl = $(`${prefix}Cust${n}Type`);
+        if (!typeEl) return;
+        const found = MAGE_CUSTOM_TYPES.find((c) => c.id === typeEl.value);
+        if (found && found.stat) g[found.stat] += num(`${prefix}Cust${n}Val`);
+      });
+      return g;
     }
 
     function computeMageState(newGear, oldGear) {
@@ -4104,28 +4322,28 @@
 
       try {
         const base64 = await fileToBase64(file);
-        const promptText = `你是一個專門解析《TBH: Task Bar Hero》遊戲法師裝備截圖的助手。請仔細讀取圖片中所有詞條（包含頂部武器基礎攻擊、固有屬性、裝飾槽、雕刻槽、銘文槽），把同類數值加總後，嚴格只回傳以下 JSON 物件（不要加 markdown 區塊或解釋）：
+        const promptText = `你是一個專門解析《TBH: Task Bar Hero》遊戲法師裝備截圖的助手。請將圖片中的屬性拆分為「固有屬性」「銘文槽」「裝飾/雕刻槽」，嚴格只回傳以下 JSON 物件（不要加 markdown 區塊或解釋）：
 {
   "name": "裝備名稱",
-  "atk": 數字(頂部武器基礎攻擊與所有固定攻擊傷害+的總和),
-  "atkAdd": 數字(所有攻擊傷害提高+%的總和),
-  "castAdd": 數字(所有一般詞條/銘文的施法速度+%總和，不含法杖武器固有乘算施速),
+  "atk": 數字(頂部武器基礎攻擊與固有固定攻擊+總和),
+  "atkAdd": 數字(固有攻擊傷害提高+%總和),
+  "castAdd": 數字(固有一般施法速度+%總和，不含法杖武器乘算施速),
   "castMult": 數字(若為法杖/權杖武器固有乘算施法速度+%，填此欄，否則0),
-  "cdr": 數字(所有冷卻縮減+%總和),
-  "as": 數字(所有攻擊速度+%總和),
-  "cr": 數字(所有固定暴擊率+%總和，如固有屬性暴擊率+4.2%),
-  "crMult": 數字(所有暴擊率係數/暴擊機率乘數+%總和),
-  "cd": 數字(所有暴擊傷害+%總和),
-  "fire": 數字(所有火焰傷害+%總和),
-  "cold": 數字(所有冰冷傷害+%總和),
-  "light": 數字(所有雷電/閃電傷害+%總和),
-  "proj": 數字(所有投射物傷害+%總和),
-  "aoe": 數字(所有範圍傷害+%總和),
-  "summon": 數字(所有召喚物傷害+%總和),
-  "dur": 數字(所有技能持續時間+%總和),
-  "ltHalfCd": 布林值(若獨特屬性包含「Lightning skill's cooldown is reduced by 50%」或「閃電術冷卻時間減少50%」則為 true，否則 false),
-  "hydraFast": 布林值(若獨特屬性包含九頭蛇攻速提高/射速變為3倍相關詞條則為 true，否則 false)
-}`;
+  "cdr": 數字(固有冷卻縮減+%總和),
+  "as": 數字(固有攻擊速度+%總和),
+  "cr": 數字(固有固定暴擊率+%總和，如+4.2%),
+  "crMult": 數字(固有暴擊率係數/乘數+%總和),
+  "cd": 數字(固有暴擊傷害+%總和),
+  "proj": 數字(固有投射物傷害+%總和),
+  "aoe": 數字(固有範圍傷害+%總和),
+  "summon": 數字(固有召喚物傷害+%總和),
+  "dur": 數字(固有技能持續時間+%總和),
+  "ltHalfCd": 布林值(若獨特屬性含 Lightning skill's cooldown is reduced by 50% 或 閃電術冷卻減少50% 為 true),
+  "hydraFast": 布林值(若獨特屬性含九頭蛇攻速提高/射速變3倍為 true),
+  "inscriptions": [{"stat":"atk|atkAdd|castAdd|cdr|as|crMult|cd|fire|cold|light|proj|aoe|summon|dur","val":數字}],
+  "customAffixes": [{"stat":"atk|atkAdd|castAdd|castMult|cdr|as|cr|crMult|cd|fire|cold|light|proj|aoe|summon|dur","val":數字}]
+}
+注意：火焰/冰冷/雷電傷害+% 若在固有屬性也請放入 customAffixes 中以免遺漏；裝飾槽與雕刻槽請全部放入 customAffixes（最多5筆），銘文槽放入 inscriptions（最多2筆）。`;
 
         let data = null;
         let lastErr = '';
@@ -4148,18 +4366,39 @@
         const cleaned = rawText.replace(/```json|```/gi, '').trim();
         const parsed = JSON.parse(cleaned);
 
-        const mapFields = ['atk', 'atkAdd', 'castAdd', 'castMult', 'cdr', 'as', 'cr', 'crMult', 'cd', 'fire', 'cold', 'light', 'proj', 'aoe', 'summon', 'dur'];
+        clearMageGearSide(prefix);
+        const mapFields = ['atk', 'atkAdd', 'castAdd', 'castMult', 'cdr', 'as', 'cr', 'crMult', 'cd', 'proj', 'aoe', 'summon', 'dur'];
         mapFields.forEach((f) => {
           const cap = f.charAt(0).toUpperCase() + f.slice(1);
           const el = $(prefix + cap);
           if (el) el.value = Number.isFinite(Number(parsed[f])) ? Number(parsed[f]) : 0;
         });
-        if ($(prefix + 'LtHalfCd')) {
-          $(prefix + 'LtHalfCd').checked = Boolean(parsed.ltHalfCd);
-        }
-        if ($(prefix + 'HydraFast')) {
-          $(prefix + 'HydraFast').checked = Boolean(parsed.hydraFast);
-        }
+        if ($(prefix + 'LtHalfCd')) $(prefix + 'LtHalfCd').checked = Boolean(parsed.ltHalfCd);
+        if ($(prefix + 'HydraFast')) $(prefix + 'HydraFast').checked = Boolean(parsed.hydraFast);
+
+        const insList = Array.isArray(parsed.inscriptions) ? parsed.inscriptions.slice(0, 2) : [];
+        insList.forEach((it, idx) => {
+          const key = `${prefix}Ins${idx + 1}`;
+          if (!it || !$(key + 'Type')) return;
+          const valid = MAGE_INSCRIPTIONS.some((x) => x.id === it.stat) ? it.stat : 'none';
+          $(key + 'Type').value = valid;
+          $(key + 'Val').value = valid !== 'none' && Number.isFinite(Number(it.val)) ? Number(it.val) : 0;
+          syncMageInsUi(key);
+        });
+
+        const custList = Array.isArray(parsed.customAffixes) ? parsed.customAffixes.slice(0, 5) : [];
+        if (custList.length >= 5 && $(`${prefix}CustRow5`)) $(`${prefix}CustRow5`).classList.remove('hidden');
+        custList.forEach((it, idx) => {
+          const n = idx + 1;
+          const tEl = $(`${prefix}Cust${n}Type`);
+          const vEl = $(`${prefix}Cust${n}Val`);
+          if (!it || !tEl || !vEl) return;
+          const valid = MAGE_CUSTOM_TYPES.some((c) => c.id === it.stat) ? it.stat : 'none';
+          tEl.value = valid;
+          vEl.value = valid !== 'none' && Number.isFinite(Number(it.val)) ? Number(it.val) : 0;
+        });
+
+        if (prefix === 'mOld') applyMageCustomSync();
         if (parsed.name && $(prefix + 'GearTitle')) {
           $(prefix + 'GearTitle').textContent = parsed.name;
         }
@@ -4287,13 +4526,13 @@
         rootsEl.innerHTML = '';
 
         if (!Number.isFinite(before) || before <= 0 || !Number.isFinite(after) || after < 0 || !Number.isFinite(delta) || delta <= 0) {
-          statusEl.textContent = '請填入有效的「原本白字」、「換裝後白字」與大於 0 的詞條變化量。';
+          statusEl.textContent = '請填入有效的「原本攻擊傷害」、「換裝後攻擊傷害」與大於 0 的詞條變化量。';
           statusEl.className = 'text-[11px] font-mono text-rose-400';
           return;
         }
         const diff = Math.abs(after - before);
         if (diff === 0) {
-          statusEl.textContent = '原本與換裝後白字相同，無法反推。';
+          statusEl.textContent = '原本與換裝後攻擊傷害相同，無法反推。';
           statusEl.className = 'text-[11px] font-mono text-rose-400';
           return;
         }
@@ -4311,7 +4550,7 @@
           const a = xs, b = before - after + xs * ys, c = before * ys;
           const disc = b * b - 4 * a * c;
           if (disc < 0) {
-            statusEl.textContent = '無實數解：請確認白字與兩個詞條數值沒有填錯。';
+            statusEl.textContent = '無實數解：請確認攻擊傷害與兩個詞條數值沒有填錯。';
             statusEl.className = 'text-[11px] font-mono text-rose-400';
             return;
           }
@@ -4328,7 +4567,7 @@
           });
           validRoots.sort((r1, r2) => r2.m - r1.m);
           if (!validRoots.length) {
-            statusEl.textContent = '計算出的解不合理，請確認前後白字方向是否正確。';
+            statusEl.textContent = '計算出的解不合理，請確認前後攻擊傷害方向是否正確。';
             statusEl.className = 'text-[11px] font-mono text-rose-400';
             return;
           }
@@ -4376,6 +4615,136 @@
         statusEl.textContent = `已套用：總攻擊傷害加成 ${bucketPct.toFixed(1)}%（×${mult.toFixed(3)}）｜基礎固定攻擊 ≈ ${fmtNum(flatBase, 0)}`;
         statusEl.className = 'text-[11px] font-mono text-emerald-400';
         showToast(`已反推並套用法師總攻擊傷害加成 ${bucketPct.toFixed(1)}%`);
+      });
+    }
+
+    // Initialize Mage Inscription Slots (2 per card) & Custom Affix Slots (4 default, up to 5)
+    const mInsOptHtml = MAGE_INSCRIPTIONS.map((i) => `<option value="${i.id}">${i.label}</option>`).join('');
+    const mCustOptHtml = MAGE_CUSTOM_TYPES.map((c) => `<option value="${c.id}">${c.label}</option>`).join('');
+
+    function applyMageCustomSync() {
+      if (!$('mSyncCustomAffixes') || !$('mSyncCustomAffixes').checked) return;
+      [1, 2, 3, 4, 5].forEach((n) => {
+        const srcRow = $(`mOldCustRow${n}`);
+        const dstRow = $(`mNewCustRow${n}`);
+        if (srcRow && dstRow) dstRow.classList.toggle('hidden', srcRow.classList.contains('hidden'));
+        if ($(`mNewCust${n}Type`) && $(`mOldCust${n}Type`)) $(`mNewCust${n}Type`).value = $(`mOldCust${n}Type`).value;
+        if ($(`mNewCust${n}Val`) && $(`mOldCust${n}Val`)) $(`mNewCust${n}Val`).value = $(`mOldCust${n}Val`).value;
+      });
+    }
+
+    function clearMageGearSide(prefix) {
+      const baseKeys = ['Atk', 'AtkAdd', 'CastAdd', 'CastMult', 'Cdr', 'As', 'Cr', 'CrMult', 'Cd', 'Fire', 'Cold', 'Light', 'Proj', 'Aoe', 'Summon', 'Dur'];
+      baseKeys.forEach((k) => { if ($(prefix + k)) $(prefix + k).value = 0; });
+      if ($(prefix + 'LtHalfCd')) $(prefix + 'LtHalfCd').checked = false;
+      if ($(prefix + 'HydraFast')) $(prefix + 'HydraFast').checked = false;
+      [1, 2].forEach((slot) => {
+        const key = `${prefix}Ins${slot}`;
+        if ($(key + 'Type')) {
+          $(key + 'Type').value = 'none';
+          if ($(key + 'Val')) $(key + 'Val').value = 0;
+          syncMageInsUi(key);
+        }
+      });
+      [1, 2, 3, 4, 5].forEach((n) => {
+        if ($(`${prefix}Cust${n}Type`)) $(`${prefix}Cust${n}Type`).value = 'none';
+        if ($(`${prefix}Cust${n}Val`)) $(`${prefix}Cust${n}Val`).value = 0;
+        const row = $(`${prefix}CustRow${n}`);
+        if (row) row.classList.toggle('hidden', n > 4);
+      });
+      if ($(prefix + 'GearTitle')) $(prefix + 'GearTitle').textContent = prefix === 'mOld' ? '舊裝備 (Before)' : '新裝備 (After)';
+    }
+
+    ['mOldIns1', 'mOldIns2', 'mNewIns1', 'mNewIns2'].forEach((key) => {
+      if (!$(key + 'Type')) return;
+      $(key + 'Type').innerHTML = mInsOptHtml;
+      $(key + 'Type').addEventListener('change', () => { syncMageInsUi(key); updateMage(); });
+      $(key + 'Slider').addEventListener('input', () => {
+        $(key + 'Val').value = $(key + 'Slider').value;
+        const ins = getMageInsById($(key + 'Type').value);
+        $(key + 'ValLabel').textContent = `+${$(key + 'Val').value}${ins.unit}`;
+        updateMage();
+      });
+      $(key + 'Val').addEventListener('input', () => {
+        const ins = getMageInsById($(key + 'Type').value);
+        const v = parseFloat($(key + 'Val').value);
+        if (Number.isFinite(v)) {
+          $(key + 'Slider').value = Math.min(ins.max, Math.max(ins.min, v));
+          $(key + 'ValLabel').textContent = `+${v}${ins.unit}`;
+        }
+        updateMage();
+      });
+      $(key + 'Min').addEventListener('click', () => {
+        const ins = getMageInsById($(key + 'Type').value);
+        $(key + 'Val').value = ins.min; syncMageInsUi(key); updateMage();
+      });
+      $(key + 'Mid').addEventListener('click', () => {
+        const ins = getMageInsById($(key + 'Type').value);
+        $(key + 'Val').value = Number(((ins.min + ins.max) / 2).toFixed(ins.step < 1 ? 1 : 0)); syncMageInsUi(key); updateMage();
+      });
+      $(key + 'Max').addEventListener('click', () => {
+        const ins = getMageInsById($(key + 'Type').value);
+        $(key + 'Val').value = ins.max; syncMageInsUi(key); updateMage();
+      });
+      syncMageInsUi(key);
+    });
+
+    ['mOld', 'mNew'].forEach((prefix) => {
+      [1, 2, 3, 4, 5].forEach((n) => {
+        const tEl = $(`${prefix}Cust${n}Type`);
+        const vEl = $(`${prefix}Cust${n}Val`);
+        if (tEl) {
+          tEl.innerHTML = mCustOptHtml;
+          tEl.addEventListener('change', () => {
+            if (prefix === 'mOld') applyMageCustomSync();
+            updateMage();
+          });
+        }
+        if (vEl) {
+          vEl.addEventListener('input', () => {
+            if (prefix === 'mOld') applyMageCustomSync();
+            updateMage();
+          });
+        }
+      });
+      const addBtn = $(`${prefix}BtnAddCust`);
+      if (addBtn) {
+        addBtn.addEventListener('click', () => {
+          const row5 = $(`${prefix}CustRow5`);
+          if (row5 && row5.classList.contains('hidden')) {
+            row5.classList.remove('hidden');
+            if (prefix === 'mOld') applyMageCustomSync();
+          } else {
+            showToast('最多支援 5 個自訂詞條');
+          }
+        });
+      }
+    });
+
+    if ($('mSyncCustomAffixes')) {
+      $('mSyncCustomAffixes').addEventListener('change', () => { applyMageCustomSync(); updateMage(); });
+    }
+    if ($('mBtnClearOldGear')) {
+      $('mBtnClearOldGear').addEventListener('click', () => {
+        clearMageGearSide('mOld');
+        applyMageCustomSync();
+        updateMage();
+        showToast('已清空法師舊裝備');
+      });
+    }
+    if ($('mBtnClearNewGear')) {
+      $('mBtnClearNewGear').addEventListener('click', () => {
+        clearMageGearSide('mNew');
+        updateMage();
+        showToast('已清空法師新裝備');
+      });
+    }
+    // Upgrade mBtnClearGear to clear inscriptions & custom affixes too
+    if ($('mBtnClearGear')) {
+      $('mBtnClearGear').addEventListener('click', () => {
+        clearMageGearSide('mOld');
+        clearMageGearSide('mNew');
+        updateMage();
       });
     }
 
