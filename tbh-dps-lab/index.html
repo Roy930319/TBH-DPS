@@ -231,6 +231,64 @@
             </div>
           </div>
 
+          <!-- Total ATK% Bucket & Auto-Derived Base Flat ATK Bar (Default Expanded Reverse-Calc) -->
+          <div class="rounded-xl bg-surface-850/90 border border-amber-500/40 p-3 space-y-2.5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="flex items-center gap-2.5 flex-wrap">
+                <label class="inline-flex items-center gap-2 text-xs font-medium text-amber-200">
+                  <span>總攻擊傷害加成 (%)</span>
+                  <input id="atkBucketBase" type="number" min="0" max="5000" step="0.5" value="70" class="w-24 px-2 py-1 rounded bg-surface-950 border border-amber-500/40 font-mono text-zinc-100 text-xs text-right focus:outline-none focus:border-amber-400" />
+                </label>
+                <button id="btnToggleAtkCalib" type="button" class="px-2.5 py-1 rounded-lg bg-amber-600/30 hover:bg-amber-600/45 border border-amber-400/50 text-[11px] font-semibold text-amber-100 transition">
+                  收合反推工具 ▲
+                </button>
+                <span class="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 text-[10px] font-semibold">推薦預設使用</span>
+              </div>
+              <div class="flex items-center gap-2 shrink-0 rounded-lg bg-surface-950 border border-amber-500/30 px-3 py-1.5">
+                <span class="text-[11px] text-zinc-400">推算基礎固定攻擊：</span>
+                <span id="dispFlatAtk" class="text-xs font-bold font-mono text-amber-300">-- (×1.70)</span>
+              </div>
+            </div>
+
+            <!-- Default-Open Reverse-Calculation Mini Tool -->
+            <div id="atkCalibPanel" class="pt-2.5 border-t border-amber-500/25 space-y-2">
+              <div class="text-[11px] text-amber-100/90">
+                不用自己加總全身裝備！隨便穿／脫「單一件」含固定攻擊或攻擊+%的裝備，填入前後白字就能自動反推最準數值：
+              </div>
+              <div class="flex flex-wrap items-end gap-2 text-[11px]">
+                <label class="text-zinc-300 space-y-1">
+                  <span>測試方式</span>
+                  <select id="atkCalibMode" class="block px-2 py-1.5 rounded bg-surface-950 border border-surface-700 text-xs text-zinc-100 focus:outline-none focus:border-amber-400">
+                    <option value="flat">換固定攻擊 +X</option>
+                    <option value="pct">換攻擊傷害 +Y%</option>
+                    <option value="dual">同時改兩種 (主武器)</option>
+                  </select>
+                </label>
+                <label class="text-zinc-300 space-y-1">
+                  <span>原本白字</span>
+                  <input id="atkCalibBefore" type="number" step="1" placeholder="例：18956" class="block w-24 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-xs text-zinc-100 text-right focus:outline-none focus:border-amber-400" />
+                </label>
+                <label class="text-zinc-300 space-y-1">
+                  <span>換裝後白字</span>
+                  <input id="atkCalibAfter" type="number" step="1" placeholder="例：23754" class="block w-24 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-xs text-zinc-100 text-right focus:outline-none focus:border-amber-400" />
+                </label>
+                <label class="text-zinc-300 space-y-1">
+                  <span id="atkCalibDeltaLabel">固定攻擊變化 X</span>
+                  <input id="atkCalibDelta" type="number" step="0.1" placeholder="例：1058" class="block w-24 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-xs text-zinc-100 text-right focus:outline-none focus:border-amber-400" />
+                </label>
+                <label id="atkCalibPctWrap" class="hidden text-zinc-300 space-y-1">
+                  <span>攻擊傷害%變化 Y</span>
+                  <input id="atkCalibPctDelta" type="number" step="0.1" placeholder="例：166.1" class="block w-24 px-2 py-1.5 rounded bg-surface-950 border border-surface-700 font-mono text-xs text-zinc-100 text-right focus:outline-none focus:border-amber-400" />
+                </label>
+                <button id="btnApplyAtkCalib" type="button" class="px-3.5 py-1.5 rounded-lg bg-amber-500 hover:bg-amber-400 text-xs font-semibold text-zinc-950 transition shadow-sm">
+                  一鍵反推並套用
+                </button>
+              </div>
+              <div id="atkCalibStatus" class="text-[11px] font-mono text-zinc-400">小提醒：變化量填正數即可；若選「同時改兩種」會自動解一元二次方程式並列出候選解。</div>
+              <div id="atkCalibRoots" class="hidden flex flex-wrap gap-2 pt-1"></div>
+            </div>
+          </div>
+
           <!-- Panel Stats Short Code & Share URL (Base64url Varint, v2 + legacy v1 Hex compatible) -->
           <div class="rounded-xl bg-surface-850/90 border border-indigo-500/30 p-3 space-y-2">
             <div class="flex flex-wrap items-center justify-between gap-2">
@@ -238,7 +296,7 @@
                 <span class="px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-semibold">短碼 / 連結</span>
                 <span class="text-xs font-medium text-indigo-200">面板數據短碼與專屬網址</span>
               </div>
-              <span class="text-[11px] text-zinc-400">可把上方 9 項面板數值壓縮成約 23 碼短碼，或複製連結直接開啟還原</span>
+              <span class="text-[11px] text-zinc-400">可把上方 10 項面板數值（含基礎暴率與總攻擊加成）壓縮成約 25 碼短碼，或複製連結還原</span>
             </div>
             <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-2">
               <input id="statHexCode" type="text" placeholder="點擊「產生並複製短碼」或貼上短碼..." class="flex-1 min-w-0 px-2.5 py-1.5 rounded-lg bg-surface-950 border border-surface-700 focus:border-indigo-400 font-mono text-[11px] text-indigo-100 placeholder:text-zinc-500 focus:outline-none" />
@@ -248,7 +306,7 @@
                 <button id="btnApplyHex" type="button" class="flex-1 sm:flex-none px-2.5 py-1.5 rounded-lg bg-surface-800 hover:bg-indigo-500/25 border border-indigo-500/40 text-xs font-medium text-indigo-200 transition">套用短碼</button>
               </div>
             </div>
-            <div id="statHexStatus" class="text-[11px] font-mono text-zinc-500 break-words">使用 Base64url 動態長度編碼（約 23 碼，含校驗碼；亦相容舊版 50 碼 16 進制序號與 ?s= 網址）</div>
+            <div id="statHexStatus" class="text-[11px] font-mono text-zinc-500 break-words">使用 Base64url 動態長度編碼（v3 約 25 碼，含校驗碼；相容舊版 23 碼短碼、50 碼 Hex 與 ?s= 網址）</div>
           </div>
 
           <!-- Prominent Basic Attack Damage Readout (Before vs After) -->
@@ -781,7 +839,7 @@
     let dpsChart = null;
 
     const DEFAULTS = {
-      atkTotal: 11990, asTotal: 8.6, crTotal: 69, crBase: 8.2, cdTotal: 576,
+      atkTotal: 11990, atkBucketBase: 70, asTotal: 8.6, crTotal: 69, crBase: 8.2, cdTotal: 576,
       physPct: 1122, projPct: 300, cdrPct: 0, projCount: 0,
       oldWepAtk: 0, oldWepAs: 0, oldAtk: 0, oldAtkAdd: 0, oldAs: 0, oldCr: 0, oldCd: 0, oldPhys: 0, oldProj: 0, oldCdr: 0,
       newWepAtk: 0, newWepAs: 0, newAtk: 0, newAtkAdd: 0, newAs: 0, newCr: 0, newCd: 0, newPhys: 0, newProj: 0, newCdr: 0,
@@ -817,9 +875,11 @@
       let cdrPct = num('cdrPct');
       const rawProjCount = num('projCount'); const projCount = rawProjCount > 0 ? rawProjCount : 1;
 
-      // Ensure atkBucket accounts for base war runes (70%) + old equipped item's ATK% so removing old weapon ATK% never goes negative
+      // Total ATK% additive bucket (war runes + all equipped ATK% affixes).
+      // If user leaves it lower than the old item's ATK%, fall back to adding oldItemAtkAdd so removing old gear won't clamp at 0.
+      const rawAtkBucket = Math.max(0, num('atkBucketBase'));
       const oldItemAtkAdd = applyOldSubtract ? (applyOldSubtract.atkAdd || 0) : 0;
-      let atkBucket = 70 + oldItemAtkAdd;
+      let atkBucket = rawAtkBucket >= oldItemAtkAdd ? rawAtkBucket : (rawAtkBucket + oldItemAtkAdd);
       let impliedFlatAtk = finalAtk / (1 + atkBucket / 100);
 
       // Exact Crit Chance formula: PanelCrit = BaseCrit * (1 + CritCoeffPct / 100)
@@ -936,37 +996,17 @@
       return `${p >= 0 ? '+' : ''}${p.toFixed(2)}%`;
     }
 
-    // Inscription pool: Arcana [T6-T8] + non-duplicate [T5-T7] affixes
+    // Inscription pool: expanded bounds from 普通銘文卷軸 (lower) to 宇宙銘文卷軸 (upper)
     const ARCANA_INSCRIPTIONS = [
       { id: 'none', label: '無銘文', stat: null, min: 0, max: 0, unit: '', step: 1 },
-      { id: 'proj_dmg', label: '投射物傷害 +60~130% [T6-T8]', stat: 'proj', min: 60, max: 130, unit: '%', step: 1, dps: true },
-      { id: 'crit_mult', label: '暴擊機率乘數 +35~50% [T6-T8]', stat: 'crMultPct', min: 35, max: 50, unit: '%', step: 1, dps: true },
-      { id: 'phys_dmg', label: '物理傷害 +50~100% [T5-T7]', stat: 'phys', min: 50, max: 100, unit: '%', step: 1, dps: true },
-      { id: 'as_pct', label: '攻擊速度 +9~15% [T5-T7]', stat: 'as', min: 9, max: 15, unit: '%', step: 1, dps: true },
-      { id: 'atk_pct', label: '攻擊傷害 +30~70% [T6-T8]', stat: 'atkAdd', min: 30, max: 70, unit: '%', step: 1, dps: true },
-      { id: 'atk_flat', label: '固定攻擊傷害 +15~100 [T6-T8]', stat: 'atk', min: 15, max: 100, unit: '', step: 1, dps: true },
-      { id: 'crit_dmg', label: '暴擊傷害 +40~80% [T6-T8]', stat: 'cd', min: 40, max: 80, unit: '%', step: 1, dps: true },
-      { id: 'cdr', label: '冷卻縮減 +8.5~13.0% [T6-T8]', stat: 'cdr', min: 8.5, max: 13.0, unit: '%', step: 0.1, dps: true },
-      { id: 'aoe_dmg', label: '範圍傷害 +60~130% (技能向)', stat: null, min: 60, max: 130, unit: '%', step: 1 },
-      { id: 'melee_dmg', label: '近戰傷害 +60~130% (非遊俠普攻)', stat: null, min: 60, max: 130, unit: '%', step: 1 },
-      { id: 'summon_dmg', label: '召喚傷害 +60~130% (非遊俠普攻)', stat: null, min: 60, max: 130, unit: '%', step: 1 },
-      { id: 'fire_dmg', label: '火焰傷害 +50~100% [T5-T7]', stat: null, min: 50, max: 100, unit: '%', step: 1 },
-      { id: 'cold_dmg', label: '冰冷傷害 +50~100% [T5-T7]', stat: null, min: 50, max: 100, unit: '%', step: 1 },
-      { id: 'light_dmg', label: '閃電傷害 +50~100% [T5-T7]', stat: null, min: 50, max: 100, unit: '%', step: 1 },
-      { id: 'cast_speed', label: '施法速度 +16~30% [T5-T7]', stat: null, min: 16, max: 30, unit: '%', step: 1 },
-      { id: 'aoe_radius', label: '效果範圍 +12~20% [T5-T7]', stat: null, min: 12, max: 20, unit: '%', step: 1 },
-      { id: 'skill_dur', label: '增加技能持續時間 +22~36% [T5-T7]', stat: null, min: 22, max: 36, unit: '%', step: 1 },
-      { id: 'life_steal', label: '生命偷取 +3~5% [T5-T7]', stat: null, min: 3, max: 5, unit: '%', step: 0.1 },
-      { id: 'hp_flat', label: '最大生命值 +120~210 [T5-T7]', stat: null, min: 120, max: 210, unit: '', step: 1 },
-      { id: 'hp_pct', label: '最大生命 +20~35% (防禦)', stat: null, min: 20, max: 35, unit: '%', step: 1 },
-      { id: 'armor_flat', label: '護甲 +250~400 (防禦)', stat: null, min: 250, max: 400, unit: '', step: 1 },
-      { id: 'armor_pct', label: '護甲 +35~50% (防禦)', stat: null, min: 35, max: 50, unit: '%', step: 1 },
-      { id: 'res_fire', label: '火抗 +40~70% (防禦)', stat: null, min: 40, max: 70, unit: '%', step: 1 },
-      { id: 'res_cold', label: '冰抗 +40~70% (防禦)', stat: null, min: 40, max: 70, unit: '%', step: 1 },
-      { id: 'res_light', label: '電抗 +40~70% (防禦)', stat: null, min: 40, max: 70, unit: '%', step: 1 },
-      { id: 'res_chaos', label: '混沌抗 +40~70% (防禦)', stat: null, min: 40, max: 70, unit: '%', step: 1 },
-      { id: 'hp_regen', label: '每秒回血 +4~10 (防禦)', stat: null, min: 4.0, max: 10.0, unit: '', step: 0.1 },
-      { id: 'skill_heal', label: '技能治療效果 +27~41%', stat: null, min: 27, max: 41, unit: '%', step: 1 },
+      { id: 'proj_dmg', label: '投射物傷害 (%)', stat: 'proj', min: 60, max: 130, unit: '%', step: 1, dps: true },
+      { id: 'crit_mult', label: '暴擊機率乘數 (%)', stat: 'crMultPct', min: 35, max: 60, unit: '%', step: 1, dps: true },
+      { id: 'phys_dmg', label: '物理傷害 (%)', stat: 'phys', min: 10, max: 100, unit: '%', step: 1, dps: true },
+      { id: 'as_pct', label: '攻擊速度 (%)', stat: 'as', min: 4, max: 25, unit: '%', step: 1, dps: true },
+      { id: 'atk_pct', label: '攻擊傷害 (%)', stat: 'atkAdd', min: 5, max: 150, unit: '%', step: 1, dps: true },
+      { id: 'atk_flat', label: '固定攻擊傷害', stat: 'atk', min: 1, max: 650, unit: '', step: 1, dps: true },
+      { id: 'crit_dmg', label: '暴擊傷害 (%)', stat: 'cd', min: 40, max: 150, unit: '%', step: 1, dps: true },
+      { id: 'cdr', label: '冷卻縮減 (%)', stat: 'cdr', min: 8.5, max: 16.0, unit: '%', step: 0.1, dps: true },
     ];
 
     const CUSTOM_AFFIX_TYPES = [
@@ -1028,10 +1068,10 @@
       slider.max = ins.max;
       slider.step = ins.step;
       let v = parseFloat(valEl.value);
-      if (!Number.isFinite(v) || v < ins.min || v > ins.max) {
+      if (!Number.isFinite(v)) {
         v = Number(((ins.min + ins.max) / 2).toFixed(ins.step < 1 ? 1 : 0));
       }
-      slider.value = v;
+      slider.value = Math.min(ins.max, Math.max(ins.min, v));
       valEl.value = v;
       lbl.textContent = `+${v}${ins.unit}`;
     }
@@ -1107,7 +1147,7 @@
           <td class="py-1.5 px-2 text-right text-emerald-400">+${c.metricMid.toFixed(2)}%${tag}</td>
           <td class="py-1.5 px-2 text-right text-emerald-300">+${c.metricMax.toFixed(2)}%${tag}</td>
           <td class="py-1.5 pl-2 text-right">
-            <button type="button" data-apply-ins="${c.ins.id}" data-apply-val="${c.ins.max}" class="px-2 py-0.5 rounded bg-pink-500/20 hover:bg-pink-500/35 text-pink-200 text-[10px]">套用T8</button>
+            <button type="button" data-apply-ins="${c.ins.id}" data-apply-val="${c.ins.max}" class="px-2 py-0.5 rounded bg-pink-500/20 hover:bg-pink-500/35 text-pink-200 text-[10px]">套用頂值</button>
           </td>
         </tr>`;
       }).join('');
@@ -1118,7 +1158,7 @@
           $('newIns1Val').value = btn.dataset.applyVal;
           syncInsUi('newIns1');
           update();
-          showToast('已套用 T8 銘文到新裝備');
+          showToast('已套用頂值銘文到新裝備');
         });
       });
     }
@@ -1139,6 +1179,12 @@
         ? `+${base.curCritCoeffPct.toFixed(1)}% (×${coeffMult.toFixed(2)})` + (Math.abs(after.curCritCoeffPct - base.curCritCoeffPct) > 0.05 ? ` → +${after.curCritCoeffPct.toFixed(1)}% (×${afterCoeffMult.toFixed(2)})` : '')
         : '--';
       $('dispCrCoeff').textContent = coeffText;
+      const dispBucket = Math.max(0, num('atkBucketBase'));
+      const dispBucketMult = 1 + dispBucket / 100;
+      const dispFlatVal = Math.max(0, num('atkTotal')) / dispBucketMult;
+      if ($('dispFlatAtk')) {
+        $('dispFlatAtk').textContent = `${fmtNum(dispFlatVal, 0)} (×${dispBucketMult.toFixed(2)})`;
+      }
 
       const dpsDec = base.fullDps >= 1000 ? 0 : 2;
       $('kpiBaseDps').textContent = fmtNum(base.fullDps, dpsDec);
@@ -1390,7 +1436,7 @@
     }
 
     function encodePanelStatsCode() {
-      const arr = [0x02]; // version 2: Base64url + Varint
+      const arr = [0x03]; // version 3: Base64url + Varint (10 fields incl. atkBucketBase)
       writeVarint(arr, num('atkTotal'));
       writeVarint(arr, num('asTotal') * 100);
       writeVarint(arr, num('crTotal') * 10);
@@ -1400,6 +1446,7 @@
       writeVarint(arr, num('cdrPct') * 10);
       writeVarint(arr, num('projCount') * 10);
       writeVarint(arr, num('crBase') * 10);
+      writeVarint(arr, num('atkBucketBase') * 10);
       const chk = computeHexChecksum(arr, arr.length);
       arr.push(chk);
       return bytesToBase64Url(new Uint8Array(arr));
@@ -1472,16 +1519,18 @@
       if (bytes.length < 11) {
         return { ok: false, error: '短碼長度不足，資料可能不完整。' };
       }
-      if (bytes[0] !== 0x02) {
-        return { ok: false, error: `不支援的短碼版本：0x${bytes[0].toString(16).toUpperCase().padStart(2, '0')}` };
+      const ver = bytes[0];
+      if (ver !== 0x02 && ver !== 0x03) {
+        return { ok: false, error: `不支援的短碼版本：0x${ver.toString(16).toUpperCase().padStart(2, '0')}` };
       }
       const payloadLen = bytes.length - 1;
       if (bytes[payloadLen] !== computeHexChecksum(bytes, payloadLen)) {
         return { ok: false, error: '短碼校驗失敗：可能有大小寫錯誤或字元遺漏。' };
       }
+      const fieldCount = ver === 0x03 ? 10 : 9;
       const state = { pos: 1 };
       const vals = [];
-      for (let i = 0; i < 9; i++) {
+      for (let i = 0; i < fieldCount; i++) {
         const v = readVarint(bytes, state, payloadLen);
         if (v === null) return { ok: false, error: '短碼欄位解析失敗。' };
         vals.push(v);
@@ -1489,21 +1538,21 @@
       if (state.pos !== payloadLen) {
         return { ok: false, error: '短碼資料有多餘位元組，請確認是否複製完整。' };
       }
-      return {
-        ok: true,
-        code: clean,
-        stats: {
-          atkTotal: vals[0],
-          asTotal: Number((vals[1] / 100).toFixed(2)),
-          crTotal: Number((vals[2] / 10).toFixed(1)),
-          cdTotal: Number((vals[3] / 10).toFixed(1)),
-          physPct: Number((vals[4] / 10).toFixed(1)),
-          projPct: Number((vals[5] / 10).toFixed(1)),
-          cdrPct: Number((vals[6] / 10).toFixed(1)),
-          projCount: Number((vals[7] / 10).toFixed(1)),
-          crBase: Number((vals[8] / 10).toFixed(1)),
-        },
+      const stats = {
+        atkTotal: vals[0],
+        asTotal: Number((vals[1] / 100).toFixed(2)),
+        crTotal: Number((vals[2] / 10).toFixed(1)),
+        cdTotal: Number((vals[3] / 10).toFixed(1)),
+        physPct: Number((vals[4] / 10).toFixed(1)),
+        projPct: Number((vals[5] / 10).toFixed(1)),
+        cdrPct: Number((vals[6] / 10).toFixed(1)),
+        projCount: Number((vals[7] / 10).toFixed(1)),
+        crBase: Number((vals[8] / 10).toFixed(1)),
       };
+      if (ver === 0x03) {
+        stats.atkBucketBase = Number((vals[9] / 10).toFixed(1));
+      }
+      return { ok: true, code: clean, ver, stats };
     }
 
     function copyTextWithFallback(text, okMsg) {
@@ -1539,11 +1588,16 @@
         if ($(k)) $(k).value = v;
       });
       update();
+      const restoredCount = res.stats.atkBucketBase !== undefined ? 10 : 9;
+      if ($('atkCalibBefore') && res.stats.atkTotal) {
+        $('atkCalibBefore').value = res.stats.atkTotal;
+      }
       if (statusEl) {
-        statusEl.textContent = `已成功還原 9 項面板數據（ATK ${fmtNum(res.stats.atkTotal)} / AS ${res.stats.asTotal} / 暴率 ${res.stats.crTotal}% / 暴傷 ${res.stats.cdTotal}%）`;
+        const extraBucket = res.stats.atkBucketBase !== undefined ? ` / 攻擊加成 ${res.stats.atkBucketBase}%` : '';
+        statusEl.textContent = `已成功還原 ${restoredCount} 項面板數據（ATK ${fmtNum(res.stats.atkTotal)} / AS ${res.stats.asTotal} / 暴率 ${res.stats.crTotal}% / 暴傷 ${res.stats.cdTotal}%${extraBucket}）`;
         statusEl.className = 'text-[11px] font-mono text-emerald-400 break-words';
       }
-      showToast('已還原 9 項面板數據');
+      showToast(`已還原 ${restoredCount} 項面板數據`);
       return true;
     }
 
@@ -1590,6 +1644,157 @@
       const sParam = new URLSearchParams(window.location.search).get('s');
       if (sParam) applyStatCodeFromValue(sParam, true);
     } catch (_) {}
+
+    // Reverse-calculate Total ATK% Bucket from a single before/after white-ATK test
+    if ($('atkCalibBefore') && !$('atkCalibBefore').value) {
+      $('atkCalibBefore').value = num('atkTotal') || '';
+    }
+    if ($('btnToggleAtkCalib')) {
+      $('btnToggleAtkCalib').addEventListener('click', () => {
+        const panel = $('atkCalibPanel');
+        panel.classList.toggle('hidden');
+        const isHidden = panel.classList.contains('hidden');
+        $('btnToggleAtkCalib').textContent = isHidden ? '展開反推工具 ▼' : '收合反推工具 ▲';
+        if (!isHidden && !$('atkCalibBefore').value) {
+          $('atkCalibBefore').value = num('atkTotal') || '';
+        }
+      });
+    }
+
+    if ($('atkCalibMode')) {
+      $('atkCalibMode').addEventListener('change', () => {
+        const mode = $('atkCalibMode').value;
+        $('atkCalibPctWrap').classList.toggle('hidden', mode !== 'dual');
+        $('atkCalibRoots').classList.add('hidden');
+        $('atkCalibRoots').innerHTML = '';
+        if (mode === 'flat') {
+          $('atkCalibDeltaLabel').textContent = '固定攻擊變化 X';
+          $('atkCalibDelta').placeholder = '例：1058';
+        } else if (mode === 'pct') {
+          $('atkCalibDeltaLabel').textContent = '攻擊傷害%變化 Y';
+          $('atkCalibDelta').placeholder = '例：50';
+        } else {
+          $('atkCalibDeltaLabel').textContent = '固定攻擊總和 X';
+          $('atkCalibDelta').placeholder = '例：1626';
+        }
+      });
+    }
+
+    if ($('btnApplyAtkCalib')) {
+      $('btnApplyAtkCalib').addEventListener('click', () => {
+        const mode = $('atkCalibMode').value;
+        const before = parseFloat($('atkCalibBefore').value);
+        const after = parseFloat($('atkCalibAfter').value);
+        const delta = Math.abs(parseFloat($('atkCalibDelta').value));
+        const statusEl = $('atkCalibStatus');
+        const rootsEl = $('atkCalibRoots');
+        rootsEl.classList.add('hidden');
+        rootsEl.innerHTML = '';
+
+        if (!Number.isFinite(before) || before <= 0 || !Number.isFinite(after) || after < 0 || !Number.isFinite(delta) || delta <= 0) {
+          statusEl.textContent = '請填入有效的「原本白字」、「換裝後白字」與大於 0 的詞條變化量。';
+          statusEl.className = 'text-[11px] font-mono text-rose-400';
+          return;
+        }
+        const diff = Math.abs(after - before);
+        if (diff === 0) {
+          statusEl.textContent = '原本與換裝後白字相同，無法反推。';
+          statusEl.className = 'text-[11px] font-mono text-rose-400';
+          return;
+        }
+
+        if (mode === 'dual') {
+          const pctDelta = Math.abs(parseFloat($('atkCalibPctDelta').value));
+          if (!Number.isFinite(pctDelta) || pctDelta <= 0) {
+            statusEl.textContent = '雙詞條模式請同時填入「攻擊傷害%變化 Y」（大於 0）。';
+            statusEl.className = 'text-[11px] font-mono text-rose-400';
+            return;
+          }
+          // sign = -1 if unequipping (after < before), +1 if equipping (after > before)
+          const sign = after < before ? -1 : 1;
+          const xs = sign * delta;
+          const ys = sign * (pctDelta / 100);
+          // xs * M^2 + (before - after + xs * ys) * M + before * ys = 0
+          const a = xs;
+          const b = before - after + xs * ys;
+          const c = before * ys;
+          const disc = b * b - 4 * a * c;
+          if (disc < 0) {
+            statusEl.textContent = '無實數解（判別式小於 0）：請確認白字與兩個詞條數值沒有填錯。';
+            statusEl.className = 'text-[11px] font-mono text-rose-400';
+            return;
+          }
+          const sqrtD = Math.sqrt(disc);
+          const rawRoots = disc === 0 ? [-b / (2 * a)] : [(-b + sqrtD) / (2 * a), (-b - sqrtD) / (2 * a)];
+          const validRoots = [];
+          rawRoots.forEach((m) => {
+            if (!Number.isFinite(m) || m < 1) return;
+            const flat = before / m;
+            if (sign === -1 && (m + ys < 0.99 || flat <= delta)) return;
+            if (!validRoots.some((r) => Math.abs(r.m - m) < 0.001)) {
+              validRoots.push({ m, bucketPct: (m - 1) * 100, flat });
+            }
+          });
+          validRoots.sort((r1, r2) => r2.m - r1.m);
+
+          if (validRoots.length === 0) {
+            statusEl.textContent = '計算出的解不合理（負數或低於裝備數值），請確認前後白字方向是否正確。';
+            statusEl.className = 'text-[11px] font-mono text-rose-400';
+            return;
+          }
+
+          const applyRoot = (r, label) => {
+            $('atkBucketBase').value = r.bucketPct.toFixed(1);
+            update();
+            statusEl.textContent = `已套用${label}：總攻擊傷害加成 ${r.bucketPct.toFixed(1)}%（×${r.m.toFixed(3)}）｜基礎固定攻擊 ≈ ${fmtNum(r.flat, 0)}`;
+            statusEl.className = 'text-[11px] font-mono text-emerald-400';
+            showToast(`已套用總攻擊傷害加成 ${r.bucketPct.toFixed(1)}%`);
+          };
+
+          if (validRoots.length === 1) {
+            applyRoot(validRoots[0], '唯一合理解');
+          } else {
+            applyRoot(validRoots[0], '候選解 1');
+            statusEl.textContent = `解出 ${validRoots.length} 組候選解（已暫套用解 1），請點擊下方按鈕切換確認：`;
+            statusEl.className = 'text-[11px] font-mono text-amber-300';
+            rootsEl.innerHTML = validRoots.map((r, idx) =>
+              `<button type="button" data-root-idx="${idx}" class="px-2.5 py-1 rounded-lg bg-surface-950 hover:bg-amber-500/20 border border-amber-500/45 text-[11px] font-mono text-amber-100 transition">套用解 ${idx + 1}：${r.bucketPct.toFixed(1)}% (基礎 ${fmtNum(r.flat, 0)})</button>`
+            ).join('');
+            rootsEl.classList.remove('hidden');
+            rootsEl.querySelectorAll('button[data-root-idx]').forEach((btn) => {
+              btn.addEventListener('click', () => {
+                const idx = Number(btn.dataset.rootIdx);
+                applyRoot(validRoots[idx], `候選解 ${idx + 1}`);
+              });
+            });
+          }
+          return;
+        }
+
+        let mult, flatBase, bucketPct;
+        if (mode === 'flat') {
+          mult = diff / delta;
+          bucketPct = (mult - 1) * 100;
+          flatBase = before / mult;
+        } else {
+          flatBase = diff / (delta / 100);
+          mult = before / flatBase;
+          bucketPct = (mult - 1) * 100;
+        }
+
+        if (!Number.isFinite(bucketPct) || bucketPct < 0) {
+          statusEl.textContent = `反推結果異常（${Number.isFinite(bucketPct) ? bucketPct.toFixed(1) : 'NaN'}%），若該裝備同時含兩種攻擊詞條請改選「同時改兩種 (主武器)」。`;
+          statusEl.className = 'text-[11px] font-mono text-rose-400';
+          return;
+        }
+
+        $('atkBucketBase').value = bucketPct.toFixed(1);
+        update();
+        statusEl.textContent = `已套用：總攻擊傷害加成 ${bucketPct.toFixed(1)}%（×${mult.toFixed(3)}）｜基礎固定攻擊 ≈ ${fmtNum(flatBase, 0)}`;
+        statusEl.className = 'text-[11px] font-mono text-emerald-400';
+        showToast(`已反推並套用總攻擊傷害加成 ${bucketPct.toFixed(1)}%`);
+      });
+    }
 
     $('btnCopyReport').addEventListener('click', () => {
       const text = [
@@ -2109,6 +2314,9 @@
       ['基礎暴擊機率 (%)', 'Base Crit Chance (%)'],
       ['（手算：遊俠基礎 4% + 武器 / 頭盔 / 裝備固有固定暴率）', '(Manual: Ranger base 4% + Weapon / Helmet flat crit %)'],
       ['推算暴擊加成係數：', 'Derived Crit Coeff:'],
+      ['總攻擊傷害加成 (%)', 'Total ATK% Bucket (%)'],
+      ['（手算：戰爭符文 70% + 全身武器 / 裝備 / 聖物的攻擊傷害 +% 總和）', '(Sum: War Runes 70% + all gear / weapon / relic ATK% affixes)'],
+      ['推算基礎固定攻擊：', 'Derived Flat ATK:'],
       ['暴擊傷害 (%)', 'Critical Damage (%)'],
       ['物理傷害強化 (%)', 'Physical Damage (%)'],
       ['增加投射物傷害 (%)', 'Projectile Damage (%)'],
